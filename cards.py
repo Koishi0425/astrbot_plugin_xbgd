@@ -6,7 +6,6 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 ASSETS = Path(__file__).resolve().parent / "assets"
 INK = "#254C42"
 MUTED = "#49685D"
-WHITE = "#FFFEF8"
 CATEGORIES = {"fish": "水生生物", "land": "陆地生物", "shore": "海岸生物"}
 RARITIES = {
     "白色": ("#EEF1E9", "#515E54"),
@@ -67,8 +66,28 @@ def render_card(
     face = ASSETS / "font.otf"
     if font_path and Path(font_path).expanduser().is_file():
         face = Path(font_path).expanduser()
-    fonts = {size: ImageFont.truetype(str(face), size) for size in (20, 23, 27, 32, 45)}
-    template_name = "detail.png" if detail else "catalog.png"
+    fonts = {
+        size: ImageFont.truetype(str(face), size)
+        for size in (20, 23, 26, 27, 30, 32, 45)
+    }
+    kind = entries[0]["type"]
+    if detail:
+        template_name = "detail.png" if kind == "land" else f"detail-{kind}.png"
+    else:
+        kinds = {item["type"] for item in entries}
+        scoped = next(
+            (
+                key
+                for key, value in CATEGORIES.items()
+                if title.split(" ", 1)[0] == value
+            ),
+            None,
+        )
+        kind = scoped or (kind if len(kinds) == 1 and title != "全部生物" else "all")
+        template_name = "catalog.png" if kind == "all" else f"catalog-{kind}.png"
+    ink = {"land": "#344D32", "fish": "#22465D", "shore": "#254E49", "all": "#514B36"}[
+        kind
+    ]
     with Image.open(ASSETS / "templates" / template_name) as template:
         canvas = template.convert("RGB")
     if not detail and len(entries) < 6:
@@ -101,34 +120,27 @@ def render_card(
             stroke_fill=color,
         )
 
-    label(89, 56, "星布谷地图鉴手册", 20, "#E1EBCC")
-    heading = entries[0]["name"] if detail else title
-    if len(heading) > 11:
-        heading = heading[:10] + "…"
-    label(42, 110, heading, 45, WHITE, bold=True)
-    badge = "出没条件" if detail else f"{page} / {pages}"
-    label(652, 106, badge, 23, anchor="mm")
-
+    label(87, 50, "星布谷地图鉴手册", 20, ink)
     if detail:
         item = entries[0]
-        _specimen(canvas, item, (49, 198, 259, 395))
-        label(291, 237, CATEGORIES[item["type"]], 32, bold=True)
-        label(291, 294, item["group"], 27)
+        label(720, 52, CATEGORIES[kind], 23, ink, anchor="rm")
+        label(38, 111, item["name"], 45, ink, bold=True)
         background, foreground = RARITIES[item["rarity"]]
         draw.rounded_rectangle(
-            (290, 335, 392, 381), 22, fill=background, outline=foreground
+            (633, 91, 718, 131), 16, fill=background, outline=foreground
         )
-        label(341, 358, item["rarity"], 23, foreground, anchor="mm")
-        facts = [
-            item["region"],
-            item["habitat"],
-            "、".join(item["season"]),
-            item["time"],
-            item["weather"],
-        ]
-        for index, value in enumerate(facts):
-            label(223, 474 + 74 * index, value, 32)
+        label(675, 111, item["rarity"], 23, foreground, anchor="mm")
+        _specimen(canvas, item, (123, 154, 637, 451))
+        label(380, 490, item["group"], 26, ink, anchor="mm")
+        label(40, 686, item["region"], 26, ink, bold=True)
+        label(438, 686, item["habitat"], 26, ink, bold=True)
+        label(40, 792, "、".join(item["season"]), 26, ink, bold=True)
+        label(278, 792, item["time"], 26, ink, bold=True)
+        label(524, 792, item["weather"], 26, ink, bold=True)
     else:
+        heading = title if len(title) <= 11 else title[:10] + "…"
+        label(40, 108, heading, 45, ink, bold=True)
+        label(659, 105, f"{page} / {pages}", 23, ink, anchor="mm")
         for index, item in enumerate(entries):
             y = 170 + 130 * index
             _specimen(canvas, item, (37, y + 13, 141, y + 106))

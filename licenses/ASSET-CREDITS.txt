@@ -7,5 +7,11 @@ assets/game/ 中的游戏图标分别来自星布谷地攻略百科与星布谷�
 https://xbgd.pid.im/creatures/
 https://wiki.biligame.com/xbgd/
 
+assets/recipes/ 中的菜肴图标来自星布谷地 BWIKI 的游戏内立绘，原图链接逐条保存在 data/recipes.json 的 imageSource 字段。配方、食用数值和效果按条目所列来源整理，游戏美术权利归原权利人。
+https://wiki.biligame.com/xbgd/图鉴/烹饪
+https://wiki.biligame.com/xbgd/烹饪
+https://xbgd.pid.im/cooking/
+https://www.taptap.cn/moment/878009348792518534
+
 assets/font.otf 为 Noto Sans SC Regular 2.004。© 2014–2021 Adobe。字体以 SIL Open Font License 1.1 随插件分发，完整许可见同目录 NotoSansSC-OFL.txt。上游字体为 NotoSansSC-Regular.otf，本包仅调整了文件名。
 https://github.com/notofonts/noto-cjk/tree/main/Sans/SubsetOTF/SC

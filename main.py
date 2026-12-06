@@ -16,11 +16,13 @@ from astrbot.api.message_components import Image
 from astrbot.api.star import Context, Star
 
 from .cards import render_card
+from .recipe_cards import render_recipe_card
 
 ROOT = Path(__file__).resolve().parent
 PREFIX = re.compile(r"^/?(?:杏鲍菇攻略|星布谷地攻略|xbgd?攻略)(?=\s|$)", re.IGNORECASE)
 PAGE = re.compile(r"(?:^|\s)(?:第\s*)?([+-]?[0-9]+)\s*页?$")
 PER_PAGE = 6
+RECIPE_COMMANDS = {"菜肴", "菜谱", "食谱", "料理"}
 CATEGORIES = {
     "全部生物": ("", "生物 全部 全部生物 图鉴"),
     "水生生物": ("fish", "水生生物 水生 鱼 钓鱼 鱼类"),
@@ -29,6 +31,9 @@ CATEGORIES = {
 }
 HELP = (
     "星布谷地图鉴手册\n"
+    "杏鲍菇攻略 菜谱　查看菜肴列表\n"
+    "杏鲍菇攻略 鲜果叻沙海鲜　查看食材用量和食用效果\n"
+    "杏鲍菇攻略 菜谱 食材 小麦　按食材找菜\n"
     "杏鲍菇攻略 生物　查看全部 269 种\n"
     "杏鲍菇攻略 钓鱼　查看水生生物（115 种）\n"
     "杏鲍菇攻略 虫子　查看陆地生物（84 种）\n"
@@ -50,6 +55,7 @@ class FieldGuide(Star):
         """
         super().__init__(context)
         self.records = json.loads((ROOT / "data/creatures.json").read_text("utf-8"))
+        self.recipes = json.loads((ROOT / "data/recipes.json").read_text("utf-8"))
         self.render_slots = asyncio.Semaphore(2)
         self.last_lists: OrderedDict[tuple[str, str], tuple[str, int, int]] = (
             OrderedDict()
@@ -69,14 +75,14 @@ class FieldGuide(Star):
         if query in {"", "帮助", "菜单", "help"}:
             yield event.plain_result(HELP)
             return
-        if query.split()[0] in {"菜谱", "食谱", "友邻", "亲密度", "友邻亲密度"}:
+        if query.split()[0] in {"友邻", "亲密度", "友邻亲密度"}:
             yield event.plain_result(
                 "这一栏还在整理中。发送「杏鲍菇攻略 生物」可以查看已收录的图鉴。"
             )
             return
         if len(query) > 100:
             yield event.plain_result(
-                "请输入简短的生物名或分类，例如「杏鲍菇攻略 寄居蟹」。"
+                "请输入简短的生物名、菜名或分类，例如「杏鲍菇攻略 寄居蟹」。"
             )
             return
         reader = (event.unified_msg_origin, event.get_sender_id())
@@ -84,7 +90,7 @@ class FieldGuide(Star):
             previous = self.last_lists.get(reader)
             if previous is None:
                 yield event.plain_result(
-                    "先发送「xbg攻略 生物」或选择一个分类，再翻页。"
+                    "先发送「xbg攻略 生物」或「xbg攻略 菜谱」，再翻页。"
                 )
                 return
             last_query, last_page, last_total = previous
@@ -102,9 +108,23 @@ class FieldGuide(Star):
             query = query[: page_match.start()].strip()
 
         tokens = query.split()
+        recipe_query = bool(tokens and tokens[0] in RECIPE_COMMANDS)
+        if recipe_query:
+            tokens.pop(0)
+        else:
+            recipe_query = any(r["name"] == query for r in self.recipes)
+        title = "菜谱" if recipe_query else "全部生物"
+        matches = self.recipes if recipe_query else self.records
+        ingredient_query = recipe_query and tokens[:1] == ["食材"]
+        if ingredient_query:
+            tokens.pop(0)
+            if not tokens:
+                yield event.plain_result(
+                    "食材后加上名称，例如「xbg攻略 菜谱 食材 小麦」。"
+                )
+                return
         scope = ""
-        title = "全部生物"
-        while tokens:
+        while tokens and not recipe_query and not scope:
             category = next(
                 (
                     (name, kind)
@@ -113,31 +133,48 @@ class FieldGuide(Star):
                 ),
                 None,
             )
-            if not category or scope:
+            if not category:
                 break
             title, scope = category
             tokens.pop(0)
+        if scope:
+            matches = [r for r in matches if r["type"] == scope]
+
         term = " ".join(tokens)
-        matches = [r for r in self.records if not scope or r["type"] == scope]
         detail = False
         if term:
-            exact = [
-                r
-                for r in matches
-                if term == r["name"] or term in r.get("alias", "").split("、")
-            ]
-            matches = exact or [
-                r for r in matches if term in r["name"] or term in r.get("alias", "")
-            ]
+            if ingredient_query:
+                matches = [
+                    r
+                    for r in matches
+                    if term in r.get("ingredientOptions", ())
+                    or any(term in slot for slot in r["ingredients"])
+                ]
+            else:
+                exact = [
+                    r
+                    for r in matches
+                    if term == r["name"] or term in r.get("alias", "").split("、")
+                ]
+                matches = exact or [
+                    r
+                    for r in matches
+                    if term in r["name"]
+                    or term in r.get("alias", "")
+                    or (recipe_query and term == r.get("utensil"))
+                ]
             if not matches:
                 yield event.plain_result(
-                    f"在{title}中没找到「{term}」。可以试试名称中的一两个字，或发送「杏鲍菇攻略 帮助」。"
+                    f"在{title}中没找到「{term}」。发送「xbg攻略 帮助」可以查看用法。"
                 )
                 return
             detail = len(matches) == 1
-            title = (
-                matches[0]["name"] if detail else (f"{title} {term}" if scope else term)
-            )
+            if detail:
+                title = matches[0]["name"]
+            elif ingredient_query:
+                title = f"食材 · {term}"
+            else:
+                title = f"{title} {term}" if scope else term
         pages = (len(matches) + PER_PAGE - 1) // PER_PAGE
         if not 1 <= page <= pages:
             yield event.plain_result(
@@ -148,12 +185,23 @@ class FieldGuide(Star):
         try:
             async with self.render_slots:
                 png = await asyncio.to_thread(
-                    render_card, selected, title, page, pages, detail
+                    render_recipe_card if recipe_query else render_card,
+                    selected,
+                    title,
+                    page,
+                    pages,
+                    detail,
                 )
         except (OSError, ValueError):
             logger.exception("Failed to render the field guide card")
             lines = [f"{title} · 第 {page}/{pages} 页"]
             for item in selected:
+                if recipe_query:
+                    ingredients = "、".join(item["ingredients"]) or "用量待核实"
+                    lines.append(
+                        f"{item['name']} · {ingredients} · {item['effect'] or '食用效果待核实'}"
+                    )
+                    continue
                 lines.append(
                     " · ".join(
                         [
