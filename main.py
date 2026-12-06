@@ -16,6 +16,7 @@ from astrbot.api.message_components import Image
 from astrbot.api.star import Context, Star
 
 from .cards import render_card
+from .creature_filters import FILTER_HELP, apply_conditions
 from .recipe_cards import render_recipe_card
 
 ROOT = Path(__file__).resolve().parent
@@ -24,7 +25,7 @@ PAGE = re.compile(r"(?:^|\s)(?:第\s*)?([+-]?[0-9]+)\s*页?$")
 PER_PAGE = 6
 RECIPE_COMMANDS = {"菜肴", "菜谱", "食谱", "料理"}
 CATEGORIES = {
-    "全部生物": ("", "生物 全部 全部生物 图鉴"),
+    "全部生物": ("", "生物 全部 全部生物 图鉴 筛选"),
     "水生生物": ("fish", "水生生物 水生 鱼 钓鱼 鱼类"),
     "陆地生物": ("land", "陆地生物 陆地 虫 虫子 昆虫"),
     "海岸生物": ("shore", "海岸生物 海岸 虾 蟹 海产"),
@@ -35,6 +36,7 @@ HELP = (
     "杏鲍菇攻略 鲜果叻沙海鲜　查看食材用量和食用效果\n"
     "杏鲍菇攻略 菜谱 食材 小麦　按食材找菜\n"
     "杏鲍菇攻略 生物　查看全部 269 种\n"
+    "杏鲍菇攻略 筛选　查看生物筛选条件\n"
     "杏鲍菇攻略 钓鱼　查看水生生物（115 种）\n"
     "杏鲍菇攻略 虫子　查看陆地生物（84 种）\n"
     "杏鲍菇攻略 海产　查看海岸生物（70 种）\n"
@@ -55,6 +57,11 @@ class FieldGuide(Star):
         """
         super().__init__(context)
         self.records = json.loads((ROOT / "data/creatures.json").read_text("utf-8"))
+        self.conditions = {"秋": "season", "晴天": "weather"}
+        for record in self.records:
+            for field in ("region", "habitat", "season", "time", "weather", "rarity"):
+                for value in record[field] if field == "season" else [record[field]]:
+                    self.conditions[value.replace(" ", "").upper()] = field
         self.recipes = json.loads((ROOT / "data/recipes.json").read_text("utf-8"))
         self.render_slots = asyncio.Semaphore(2)
         self.last_lists: OrderedDict[tuple[str, str], tuple[str, int, int]] = (
@@ -74,6 +81,9 @@ class FieldGuide(Star):
         query = PREFIX.sub("", event.get_message_str().strip(), count=1).strip()
         if query in {"", "帮助", "菜单", "help"}:
             yield event.plain_result(HELP)
+            return
+        if query in {"筛选", "生物筛选", "生物 筛选", "筛选帮助"}:
+            yield event.plain_result(FILTER_HELP)
             return
         if query.split()[0] in {"友邻", "亲密度", "友邻亲密度"}:
             yield event.plain_result(
@@ -140,8 +150,22 @@ class FieldGuide(Star):
         if scope:
             matches = [r for r in matches if r["type"] == scope]
 
+        conditions = []
+        if not recipe_query:
+            if tokens[:1] == ["筛选"]:
+                tokens.pop(0)
+            matches, tokens, conditions = apply_conditions(
+                matches, tokens, self.conditions
+            )
+            if conditions:
+                title += " " + " ".join(conditions)
+                if not matches:
+                    yield event.plain_result(
+                        f"没有符合「{title}」的生物，可以减少一个条件再试。"
+                    )
+                    return
         term = " ".join(tokens)
-        detail = False
+        detail = bool(conditions) and len(matches) == 1
         if term:
             if ingredient_query:
                 matches = [
@@ -174,7 +198,7 @@ class FieldGuide(Star):
             elif ingredient_query:
                 title = f"食材 · {term}"
             else:
-                title = f"{title} {term}" if scope else term
+                title = f"{title} {term}" if scope or conditions else term
         pages = (len(matches) + PER_PAGE - 1) // PER_PAGE
         if not 1 <= page <= pages:
             yield event.plain_result(
