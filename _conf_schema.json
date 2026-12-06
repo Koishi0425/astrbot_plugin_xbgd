@@ -1,0 +1,8 @@
+{
+  "neighbor_asset_base_url": {
+    "description": "友邻立绘资源地址",
+    "type": "string",
+    "hint": "留空时按需从布谷工具箱下载。使用自建图床时，填入已上传独立资源包的 HTTPS 目录，例如 https://xbgd.glmg.moe/neighbors。机器人会优先读取本地缓存。",
+    "default": ""
+  }
+}

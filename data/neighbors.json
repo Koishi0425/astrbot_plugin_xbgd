@@ -1,0 +1,322 @@
+{
+  "source": "https://bugu.nsun200512.cc/neighbors",
+  "neighbors": [
+    {
+      "name": "云果",
+      "origin": "禾夏",
+      "birthday": "9月19日",
+      "job": "种植家",
+      "portrait": "https://bugu.nsun200512.cc/media/neighbors/portraits/%E4%BA%91%E6%9E%9C.png?v=1791138318000",
+      "likes": [
+        "外婆菜饭",
+        "竹香苹果冰",
+        "苹果",
+        "竹子"
+      ],
+      "goodwill": [
+        "农牧装饰",
+        "绿色",
+        "红色",
+        "肥料",
+        "竹制"
+      ],
+      "dislikes": [
+        "黑色",
+        "塑料"
+      ],
+      "abilities": [
+        {
+          "level": 5,
+          "name": "作物浇水",
+          "effect": "帮忙给星球上的作物浇水"
+        },
+        {
+          "level": 8,
+          "name": "蔬果作物园",
+          "effect": "布置蔬果作物园后可让云果种植"
+        }
+      ]
+    },
+    {
+      "name": "伊佐奇",
+      "origin": "禾夏",
+      "birthday": "7月22日",
+      "job": "斗虫训练师",
+      "portrait": "https://bugu.nsun200512.cc/media/neighbors/portraits/%E4%BC%8A%E4%BD%90%E5%A5%87.png?v=1791138638000",
+      "likes": [
+        "独角仙",
+        "野趣犬屋",
+        "黄金大兜丸雕像",
+        "独角仙米面包"
+      ],
+      "goodwill": [
+        "甲虫",
+        "黄色",
+        "街道装饰",
+        "运动",
+        "木制"
+      ],
+      "dislikes": [
+        "鱼",
+        "古典"
+      ],
+      "abilities": [
+        {
+          "level": 8,
+          "name": "传奇斗虫对战",
+          "effect": "可与伊佐奇进行斗虫对战"
+        }
+      ]
+    },
+    {
+      "name": "多杰朗",
+      "origin": "禾夏",
+      "birthday": "5月2日",
+      "job": "制帽师",
+      "portrait": "https://bugu.nsun200512.cc/media/neighbors/portraits/%E5%A4%9A%E6%9D%B0%E6%9C%97.png?v=1791138662000",
+      "likes": [
+        "冬虫夏草煲",
+        "牧流云制帽箱"
+      ],
+      "goodwill": [
+        "红色",
+        "橙色",
+        "浪漫",
+        "藤草",
+        "含海鲜",
+        "烧烤",
+        "头部饰品"
+      ],
+      "dislikes": [
+        "甲虫",
+        "金属"
+      ],
+      "abilities": [
+        {
+          "level": 2,
+          "name": "制帽师的好运帽",
+          "effect": "每天可购买一个帽子礼盒"
+        },
+        {
+          "level": 4,
+          "name": "螃蟹帽子制作成功",
+          "effect": "每日帽子礼盒新增螃蟹帽子"
+        },
+        {
+          "level": 6,
+          "name": "小狗帽子制作成功",
+          "effect": "每日帽子礼盒新增小狗帽子"
+        }
+      ]
+    },
+    {
+      "name": "蛮蛮",
+      "origin": "禾夏",
+      "birthday": "2月22日",
+      "job": "武打演员",
+      "portrait": "https://bugu.nsun200512.cc/media/neighbors/portraits/%E8%9B%AE%E8%9B%AE.png?v=1791138674000",
+      "likes": [
+        "桃林侠风木人桩",
+        "桃林侠风梅花桩",
+        "专业放映机"
+      ],
+      "goodwill": [
+        "白色",
+        "黑色",
+        "含水果",
+        "拖鞋"
+      ],
+      "dislikes": [
+        "浅黄循环回收箱",
+        "辣椒"
+      ],
+      "abilities": [
+        {
+          "level": 6,
+          "name": "咏春切磋",
+          "effect": "可与蛮蛮切磋咏春"
+        }
+      ]
+    },
+    {
+      "name": "萨飞里",
+      "origin": "塔法",
+      "birthday": "8月8日",
+      "job": "探险向导",
+      "portrait": "https://bugu.nsun200512.cc/media/neighbors/portraits/%E8%90%A8%E9%A3%9E%E9%87%8C.png?v=1791138690000",
+      "likes": [
+        "拾穗麦草垛",
+        "黄花仙人球盆栽",
+        "手作虎斑猫玩偶",
+        "骄阳橙运动鞋",
+        "落日原风滚草"
+      ],
+      "goodwill": [
+        "烧烤",
+        "棕色",
+        "藤草"
+      ],
+      "dislikes": [
+        "果蔬沙拉",
+        "浴缸",
+        "饮品"
+      ],
+      "abilities": [
+        {
+          "level": 5,
+          "name": "特别合作探险",
+          "effect": "可与萨飞里合作探险"
+        }
+      ]
+    },
+    {
+      "name": "哈佩诺",
+      "origin": "塔法",
+      "birthday": "12月7日",
+      "job": "星海巡查员",
+      "portrait": "https://bugu.nsun200512.cc/media/neighbors/portraits/%E5%93%88%E4%BD%A9%E8%AF%BA.png?v=1791138700000",
+      "likes": [
+        "泊光启航氛围灯",
+        "卡拉红汁炖肉",
+        "泊光充能书柜",
+        "有电充电桩"
+      ],
+      "goodwill": [
+        "彩色",
+        "炖菜",
+        "木制",
+        "眼镜"
+      ],
+      "dislikes": [
+        "笔记本电脑",
+        "玻璃"
+      ],
+      "abilities": [
+        {
+          "level": 6,
+          "name": "趣味交通问答",
+          "effect": "可与哈佩诺进行交通问答"
+        }
+      ]
+    },
+    {
+      "name": "缇卡",
+      "origin": "塔法",
+      "birthday": "8月16日",
+      "job": "农学生",
+      "portrait": "https://bugu.nsun200512.cc/media/neighbors/portraits/%E7%BC%87%E5%8D%A1.png?v=1791138722000",
+      "likes": [
+        "牛油果",
+        "时尚黑猫眼墨镜",
+        "百果甜甜圈",
+        "果果乐实验箱"
+      ],
+      "goodwill": [
+        "毛线",
+        "木制",
+        "绿色",
+        "树生水果",
+        "农牧装饰",
+        "含水果"
+      ],
+      "dislikes": [
+        "学术用品",
+        "杂草"
+      ],
+      "abilities": [
+        {
+          "level": 4,
+          "name": "除草实践课",
+          "effect": "缇卡可以帮忙清理星球上的杂草"
+        }
+      ]
+    },
+    {
+      "name": "热贝尔",
+      "origin": "诺森",
+      "birthday": "2月9日",
+      "job": "宝石小匠",
+      "portrait": "https://bugu.nsun200512.cc/media/neighbors/portraits/%E7%83%AD%E8%B4%9D%E5%B0%94.png?v=1791138742000",
+      "likes": [
+        "流金石",
+        "轰炸大菇肉"
+      ],
+      "goodwill": [
+        "绿色",
+        "石制",
+        "青色",
+        "荤菜",
+        "冰箱"
+      ],
+      "dislikes": [
+        "素菜",
+        "古典",
+        "塑料"
+      ],
+      "abilities": [
+        {
+          "level": 4,
+          "name": "好运猜石",
+          "effect": "可请热贝尔帮忙猜石"
+        }
+      ]
+    },
+    {
+      "name": "绵朵莉",
+      "origin": "诺森",
+      "birthday": "7月5日",
+      "job": "玩偶设计师",
+      "portrait": "https://bugu.nsun200512.cc/media/neighbors/portraits/%E7%BB%B5%E6%9C%B5%E8%8E%89.png?v=1791138758000",
+      "likes": [
+        "杂草",
+        "眠月睡袍",
+        "云朵小饼干",
+        "毛绒天空玩偶"
+      ],
+      "goodwill": [
+        "玩偶",
+        "蓝色",
+        "白色",
+        "连衣裙",
+        "含番茄",
+        "鲜花"
+      ],
+      "dislikes": [
+        "金属",
+        "海岸生物",
+        "含海鲜"
+      ],
+      "abilities": [
+        {
+          "level": 2,
+          "name": "兑换玩偶",
+          "effect": "可用创想卡向绵朵莉兑换玩偶"
+        }
+      ]
+    },
+    {
+      "name": "鹤玉",
+      "origin": "禾夏",
+      "birthday": "2月15日",
+      "job": "温泉馆老板",
+      "portrait": "https://bugu.nsun200512.cc/media/neighbors/portraits/%E9%B9%A4%E7%8E%89.png?v=1791138776000",
+      "likes": [
+        "鹤长生书法组",
+        "地三鲜",
+        "得闲茶炉"
+      ],
+      "goodwill": [
+        "白色",
+        "黑色",
+        "甜点",
+        "浴缸",
+        "水景"
+      ],
+      "dislikes": [
+        "含鱼",
+        "含海鲜"
+      ],
+      "abilities": []
+    }
+  ]
+}

@@ -11,10 +11,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
-from astrbot.api import logger
+from astrbot.api import AstrBotConfig, logger
 from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.message_components import Image
-from astrbot.api.star import Context, Star
+from astrbot.api.star import Context, Star, StarTools
 
 from .cards import render_card
 from .creature_filters import FILTER_HELP, apply_conditions
@@ -25,6 +25,8 @@ from .flower_cards import (
     render_flower_card,
 )
 from .flowers import find_flowers
+from .neighbor_assets import neighbor_portrait
+from .neighbor_cards import render_neighbor_card
 from .progress import decode_progress, progress_key
 from .qq_callbacks import QQCallbacks
 from .qq_pages import QQPageDeliveryUnknown, send_qq_page
@@ -46,6 +48,9 @@ CATEGORIES = {
 }
 HELP = (
     "星布谷地图鉴手册\n"
+    "xbg攻略 友邻　查看友邻名册，可加星系名筛选\n"
+    "xbg攻略 云果　查看送礼偏好与亲密度解锁能力\n"
+    "xbg攻略 送礼 苹果　查哪些友邻对这份礼物有偏好\n"
     "xbg攻略 导入进度 口令　从 xbgd.glmg.moe 的收集进度复制整条指令\n"
     "xbg攻略 我的进度　查看三类生物的收集数量\n"
     "xbg攻略 当前推荐 鱼　按当前昼夜找还没收集的鱼，可加季节和天气\n"
@@ -79,22 +84,40 @@ class GuidePages:
     cultivar: str | None = None
     show_progress: bool = False
 
-    def render(self, page: int, collected: frozenset[str] | None = None) -> bytes:
+    def entries_for(self, page: int) -> list[dict]:
+        """Select the records displayed on one page.
+
+        Args:
+            page: Validated one-based page.
+
+        Returns:
+            All detail records or the visible catalogue slice.
+        """
+        if self.detail:
+            return self.records
+        return self.records[(page - 1) * PER_PAGE : page * PER_PAGE]
+
+    def render(
+        self,
+        page: int,
+        collected: frozenset[str] | None = None,
+        *,
+        portraits: dict[str, Path] | None = None,
+    ) -> bytes:
         """Render one page from the original query result.
 
         Args:
             page: Validated one-based page.
             collected: Optional snapshot belonging to the reader of this page.
+            portraits: Available local portraits keyed by neighbor name.
 
         Returns:
             A PNG ready to send to QQ.
         """
-        entries = (
-            self.records
-            if self.detail
-            else self.records[(page - 1) * PER_PAGE : page * PER_PAGE]
-        )
+        entries = self.entries_for(page)
         args = (entries, self.title, page, self.pages, self.detail)
+        if portraits is not None:
+            return self.renderer(*args, portraits=portraits)
         if self.cultivar is not None:
             return self.renderer(*args, self.cultivar)
         if self.show_progress and collected is not None:
@@ -118,11 +141,12 @@ class QQBook:
 class FieldGuide(Star):
     """Look up collection records and send illustrated guide cards."""
 
-    def __init__(self, context: Context):
+    def __init__(self, context: Context, config: AstrBotConfig | None = None):
         """Load the bundled catalogue.
 
         Args:
             context: The AstrBot context for this plugin.
+            config: Optional plugin configuration from the dashboard.
         """
         super().__init__(context)
         self.records = json.loads((ROOT / "data/creatures.json").read_text("utf-8"))
@@ -132,6 +156,10 @@ class FieldGuide(Star):
                 for value in record[field] if field == "season" else [record[field]]:
                     self.conditions[value.replace(" ", "").upper()] = field
         self.recipes = json.loads((ROOT / "data/recipes.json").read_text("utf-8"))
+        self.neighbors = json.loads((ROOT / "data/neighbors.json").read_text("utf-8"))[
+            "neighbors"
+        ]
+        self.neighbor_asset_base_url = (config or {}).get("neighbor_asset_base_url", "")
         catalogue = json.loads((ROOT / "data/flowers.json").read_text("utf-8"))
         locations = json.loads((ROOT / "data/flower_locations.json").read_text("utf-8"))
         species = {item["name"]: item for item in catalogue["species"]}
@@ -242,14 +270,9 @@ class FieldGuide(Star):
                 + "\n发送「xbg攻略 当前推荐」查看此刻可补收的生物。"
             )
             return
-        if query.split()[0] in {"友邻", "亲密度", "友邻亲密度"}:
-            yield event.plain_result(
-                "这一栏还在整理中。发送「杏鲍菇攻略 生物」可以查看已收录的图鉴。"
-            )
-            return
         if len(query) > 100:
             yield event.plain_result(
-                "请输入简短的生物名、菜名、花名或分类，例如「杏鲍菇攻略 小丽花」。"
+                "请输入简短的生物名、菜名、花名、友邻名或分类，例如「杏鲍菇攻略 云果」。"
             )
             return
         reader = (event.unified_msg_origin, event.get_sender_id())
@@ -257,7 +280,7 @@ class FieldGuide(Star):
             previous = self.last_lists.get(reader)
             if previous is None:
                 yield event.plain_result(
-                    "先发送「xbg攻略 鲜花」「xbg攻略 生物」或「xbg攻略 菜谱」，再翻页。"
+                    "先发送「xbg攻略 友邻」「xbg攻略 鲜花」「xbg攻略 生物」或「xbg攻略 菜谱」，再翻页。"
                 )
                 return
             last_query, last_page, last_total = previous
@@ -273,6 +296,19 @@ class FieldGuide(Star):
         if page_match:
             page = int(page_match[1])
             query = query[: page_match.start()].strip()
+
+        words = query.split(maxsplit=1)
+        topic = words[0] if words else ""
+        if topic in {"友邻", "友邻攻略", "友邻图鉴", "亲密度", "友邻亲密度", "送礼"}:
+            term = words[1] if len(words) > 1 else ""
+        elif any(query == n["name"] for n in self.neighbors):
+            term = query
+        else:
+            term = None
+        if term is not None:
+            async for reply in self._neighbor_page(event, query, topic, term, page):
+                yield reply
+            return
 
         try:
             flower_match = find_flowers(query, self.flowers)
@@ -431,8 +467,7 @@ class FieldGuide(Star):
             show_progress=not recipe_query,
         )
         try:
-            async with self.render_slots:
-                png = await asyncio.to_thread(book.render, page, collected)
+            png = await self._render_page(book, page, collected)
         except (OSError, ValueError):
             logger.exception("Failed to render the field guide card")
             lines = [f"{title} · 第 {page}/{pages} 页"]
@@ -461,6 +496,121 @@ class FieldGuide(Star):
             yield event.plain_result("\n".join(lines))
             return
         async for reply in self._send_card(event, png, None if detail else book, page):
+            yield reply
+
+    async def _render_page(
+        self, book: GuidePages, page: int, collected: frozenset[str] | None = None
+    ) -> bytes:
+        """Prepare visible portraits and render a requested guide page.
+
+        Args:
+            book: Query shared by typed commands and QQ paging buttons.
+            page: Validated one-based page.
+            collected: Optional reader-specific collection snapshot.
+
+        Returns:
+            Encoded guide image.
+        """
+        portraits = None
+        if book.renderer is render_neighbor_card:
+            portraits = {}
+            entries = book.entries_for(page)
+            try:
+                cache = StarTools.get_data_dir("astrbot_plugin_xbgd") / "neighbors"
+                paths = await asyncio.gather(
+                    *(
+                        neighbor_portrait(
+                            item, cache, base_url=self.neighbor_asset_base_url
+                        )
+                        for item in entries
+                    )
+                )
+                portraits = {
+                    item["name"]: path for item, path in zip(entries, paths) if path
+                }
+            except (RuntimeError, OSError):
+                logger.warning("Neighbor portrait cache unavailable")
+        async with self.render_slots:
+            return await asyncio.to_thread(
+                book.render, page, collected, portraits=portraits
+            )
+
+    async def _neighbor_page(
+        self, event: AstrMessageEvent, query: str, topic: str, term: str, page: int
+    ):
+        """Look up neighbors by name, home system or gift preference.
+
+        Args:
+            event: Incoming guide event.
+            query: Original query without the guide prefix or page number.
+            topic: Leading command or exact neighbor name.
+            term: Optional name, home system or gift following the topic.
+            page: Requested one-based page.
+
+        Yields:
+            A guide card, gift lookup, or actionable usage message.
+        """
+        tiers = (("喜爱", "likes"), ("好感", "goodwill"), ("反感", "dislikes"))
+        if topic == "送礼" or term.split()[:1] == ["送礼"]:
+            gift = term if topic == "送礼" else term[len("送礼") :].strip()
+            if not gift:
+                yield event.plain_result(
+                    "在送礼后加上物品或偏好名称，例如「xbg攻略 送礼 苹果」或「xbg攻略 送礼 绿色」。"
+                )
+                return
+            lines = []
+            for label, key in tiers:
+                names = [n["name"] for n in self.neighbors if gift in n[key]]
+                if names:
+                    lines.append(label + "　" + "、".join(names))
+            yield event.plain_result(
+                f"送礼偏好 · {gift}\n" + "\n".join(lines)
+                if lines
+                else f"已收录的友邻偏好中没有「{gift}」，可以查具体友邻的完整喜好。"
+            )
+            return
+        matches = [
+            n
+            for n in self.neighbors
+            if not term or term in n["name"] or term == n["origin"]
+        ]
+        if not matches:
+            yield event.plain_result(
+                f"友邻名册中没找到「{term}」。发送「xbg攻略 友邻」查看名单。"
+            )
+            return
+        detail = len(matches) == 1
+        title = (
+            matches[0]["name"] if detail else (f"{term}友邻" if term else "友邻名册")
+        )
+        pages = (len(matches) + PER_PAGE - 1) // PER_PAGE
+        if not 1 <= page <= pages:
+            yield event.plain_result(
+                f"「{title}」共有 {pages} 页，请输入 1 到 {pages} 的页码。"
+            )
+            return
+        book = GuidePages(query, title, matches, pages, detail, render_neighbor_card)
+        try:
+            card = await self._render_page(book, page)
+        except (OSError, ValueError):
+            logger.exception("Failed to render a neighbor guide card")
+            lines = [f"{title} · 第 {page}/{pages} 页"]
+            for n in book.entries_for(page):
+                lines.append(
+                    f"{n['name']} · {n['origin']} · {n['job']} · {n['birthday']}"
+                )
+                if detail:
+                    lines.extend(
+                        label + "　" + "、".join(n[key]) for label, key in tiers
+                    )
+                    lines.extend(
+                        f"亲密度 {a['level']} 级 · {a['name']}　{a['effect']}"
+                        for a in n["abilities"]
+                    )
+                    if not n["abilities"]:
+                        lines.append("亲密度解锁能力待确认")
+            card = "\n".join(lines)
+        async for reply in self._send_card(event, card, None if detail else book, page):
             yield reply
 
     async def _flower_page(
@@ -500,8 +650,7 @@ class FieldGuide(Star):
             query, title, matches, pages, detail, render_flower_card, cultivar
         )
         try:
-            async with self.render_slots:
-                card = await asyncio.to_thread(book.render, page)
+            card = await self._render_page(book, page)
         except (OSError, ValueError):
             logger.exception("Failed to render the flower guide card")
             lines = [f"{title} · 第 {page}/{pages} 页"]
@@ -749,8 +898,7 @@ class FieldGuide(Star):
                         "Could not read collection marks for the clicking user"
                     )
             try:
-                async with self.render_slots:
-                    png = await asyncio.to_thread(book.render, page, collected)
+                png = await self._render_page(book, page, collected)
             except (OSError, ValueError):
                 logger.exception("Failed to render QQ callback page")
                 png = f"「{book.title}」第 {page}/{book.pages} 页出图失败，请稍后重试。"
