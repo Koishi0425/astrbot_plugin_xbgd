@@ -7,6 +7,7 @@ import secrets
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -24,12 +25,16 @@ from .flower_cards import (
     render_flower_card,
 )
 from .flowers import find_flowers
+from .progress import decode_progress, progress_key
 from .qq_callbacks import QQCallbacks
 from .qq_pages import QQPageDeliveryUnknown, send_qq_page
 from .recipe_cards import render_recipe_card
 
 ROOT = Path(__file__).resolve().parent
 PREFIX = re.compile(r"^/?(?:杏鲍菇攻略|星布谷地攻略|xbgd?攻略)(?=\s|$)", re.IGNORECASE)
+GUIDE_OR_CODE = re.compile(
+    PREFIX.pattern + r"|^/?XBG1-[A-Za-z0-9_-]{51}$", re.IGNORECASE
+)
 PAGE = re.compile(r"(?:^|\s)(?:第\s*)?([+-]?[0-9]+)\s*页?$")
 PER_PAGE = 6
 RECIPE_COMMANDS = {"菜肴", "菜谱", "食谱", "料理"}
@@ -41,6 +46,9 @@ CATEGORIES = {
 }
 HELP = (
     "星布谷地图鉴手册\n"
+    "xbg攻略 导入进度 口令　从 xbgd.glmg.moe 的收集进度复制整条指令\n"
+    "xbg攻略 我的进度　查看三类生物的收集数量\n"
+    "xbg攻略 当前推荐 鱼　按当前昼夜找还没收集的鱼，可加季节和天气\n"
     "杏鲍菇攻略 鲜花　查看花种目录\n"
     "杏鲍菇攻略 小丽花　查星海采集岛屿和培育图\n"
     "杏鲍菇攻略 黑绒百合　查这个花色从哪两株开始培育\n"
@@ -69,12 +77,14 @@ class GuidePages:
     detail: bool
     renderer: Callable[..., bytes]
     cultivar: str | None = None
+    show_progress: bool = False
 
-    def render(self, page: int) -> bytes:
+    def render(self, page: int, collected: frozenset[str] | None = None) -> bytes:
         """Render one page from the original query result.
 
         Args:
             page: Validated one-based page.
+            collected: Optional snapshot belonging to the reader of this page.
 
         Returns:
             A PNG ready to send to QQ.
@@ -87,6 +97,8 @@ class GuidePages:
         args = (entries, self.title, page, self.pages, self.detail)
         if self.cultivar is not None:
             return self.renderer(*args, self.cultivar)
+        if self.show_progress and collected is not None:
+            return self.renderer(*args, collected=collected)
         return self.renderer(*args)
 
 
@@ -100,6 +112,7 @@ class QQBook:
     origin: str
     isolated: bool
     guide: GuidePages
+    platform_id: str
 
 
 class FieldGuide(Star):
@@ -154,7 +167,20 @@ class FieldGuide(Star):
         self.qq_books.clear()
         self.qq_clicks.clear()
 
-    @filter.regex(PREFIX)
+    async def _collection(self, platform_id: str, sender: str) -> frozenset[str] | None:
+        """Read the latest snapshot for a message sender or button clicker.
+
+        Args:
+            platform_id: AstrBot platform instance ID.
+            sender: User identifier supplied by that platform.
+
+        Returns:
+            Collected creature IDs, or None if this user has never imported.
+        """
+        stored = await self.get_kv_data(progress_key(platform_id, sender), None)
+        return None if stored is None else frozenset(stored)
+
+    @filter.regex(GUIDE_OR_CODE)
     async def guide(self, event: AstrMessageEvent):
         """Handle a field guide query.
 
@@ -170,6 +196,51 @@ class FieldGuide(Star):
             return
         if query in {"筛选", "生物筛选", "生物 筛选", "筛选帮助"}:
             yield event.plain_result(FILTER_HELP)
+            return
+        command, *arguments = query.split(maxsplit=1)
+        is_code = query.removeprefix("/").startswith("XBG1-")
+        if command in {"导入进度", "同步进度", "我的进度", "收集进度"} or is_code:
+            importing = is_code or command in {"导入进度", "同步进度"}
+            if importing and not (is_code or arguments):
+                yield event.plain_result(
+                    "打开 https://xbgd.glmg.moe/，在收集进度中导出口令，把完整指令发给我。再次导入会覆盖你上次的进度。"
+                )
+                return
+            try:
+                if importing:
+                    collected = decode_progress(
+                        query.removeprefix("/") if is_code else arguments[0]
+                    )
+                    key = progress_key(event.get_platform_id(), event.get_sender_id())
+                    await self.put_kv_data(key, sorted(collected))
+                else:
+                    collected = await self._collection(
+                        event.get_platform_id(), event.get_sender_id()
+                    )
+            except ValueError as exc:
+                yield event.plain_result(str(exc))
+                return
+            except Exception:
+                logger.exception("Could not save or read a collection snapshot")
+                yield event.plain_result("暂时无法保存或读取收集进度，请稍后重试。")
+                return
+            if collected is None:
+                yield event.plain_result(
+                    "你还没有导入进度。打开 https://xbgd.glmg.moe/，从收集进度导出口令并发给我。"
+                )
+                return
+            counts = []
+            for kind, label in (("fish", "水生"), ("land", "陆地"), ("shore", "海岸")):
+                group = [r for r in self.records if r["type"] == kind]
+                counts.append(
+                    f"{label} {sum(r['id'] in collected for r in group)}/{len(group)}"
+                )
+            status = "已同步你的收集进度" if importing else "你的收集进度"
+            yield event.plain_result(
+                f"{status} · {len(collected)}/{len(self.records)}\n"
+                + "　".join(counts)
+                + "\n发送「xbg攻略 当前推荐」查看此刻可补收的生物。"
+            )
             return
         if query.split()[0] in {"友邻", "亲密度", "友邻亲密度"}:
             yield event.plain_result(
@@ -214,11 +285,16 @@ class FieldGuide(Star):
             return
 
         tokens = query.split()
-        recipe_query = bool(tokens and tokens[0] in RECIPE_COMMANDS)
+        recommend = bool(tokens and tokens[0] in {"当前推荐", "收集推荐", "推荐"})
+        if recommend:
+            tokens.pop(0)
+        recipe_query = not recommend and bool(tokens and tokens[0] in RECIPE_COMMANDS)
         if recipe_query:
             tokens.pop(0)
         else:
-            recipe_query = any(r["name"] == query for r in self.recipes)
+            recipe_query = not recommend and any(
+                r["name"] == query for r in self.recipes
+            )
         title = "菜谱" if recipe_query else "全部生物"
         matches = self.recipes if recipe_query else self.records
         ingredient_query = recipe_query and tokens[:1] == ["食材"]
@@ -247,21 +323,64 @@ class FieldGuide(Star):
             matches = [r for r in matches if r["type"] == scope]
 
         conditions = []
+        collected = None
         if not recipe_query:
+            try:
+                collected = await self._collection(
+                    event.get_platform_id(), event.get_sender_id()
+                )
+            except Exception:
+                logger.exception("Could not read collection marks for a creature card")
+                if recommend:
+                    yield event.plain_result(
+                        "暂时无法读取你的收集进度，请稍后再查推荐。"
+                    )
+                    return
+            if recommend and collected is None:
+                yield event.plain_result(
+                    "先在 https://xbgd.glmg.moe/ 导出收集口令并发给我，我会按你的未收集清单推荐。"
+                )
+                return
             if tokens[:1] == ["筛选"]:
                 tokens.pop(0)
             matches, tokens, conditions = apply_conditions(
-                matches, tokens, self.conditions
+                matches,
+                tokens,
+                self.conditions,
+                defaults={"season": "全年", "weather": "任意天气"}
+                if recommend
+                else None,
             )
             if conditions:
                 title += " " + " ".join(conditions)
-                if not matches:
+                if not matches and not recommend:
                     yield event.plain_result(
                         f"没有符合「{title}」的生物，可以减少一个条件再试。"
                     )
                     return
+        if recommend:
+            if tokens:
+                yield event.plain_result(
+                    "推荐支持生物类别和图鉴筛选条件，例如「xbg攻略 当前推荐 鱼 冬 雨天」。"
+                )
+                return
+            hour = datetime.now(timezone(timedelta(hours=8))).hour
+            period = "白天" if 6 <= hour < 18 else "夜晚"
+            matches = [
+                r
+                for r in matches
+                if r["id"] not in collected and r["time"] in {period, "全天"}
+            ]
+            if not matches:
+                yield event.plain_result(
+                    f"北京时间现在是{period}，在这些条件下没有可补收的生物。未指定季节或天气时，只推荐相应条件不限的生物。"
+                )
+                return
+            matches.sort(key=lambda r: r["time"] != period)
+            matches = matches[:PER_PAGE]
+            title = f"{period}推荐 · {title}"
         term = " ".join(tokens)
-        detail = bool(conditions) and len(matches) == 1
+        detail = not recommend and bool(conditions) and len(matches) == 1
         if term:
             if ingredient_query:
                 matches = [
@@ -309,10 +428,11 @@ class FieldGuide(Star):
             pages,
             detail,
             render_recipe_card if recipe_query else render_card,
+            show_progress=not recipe_query,
         )
         try:
             async with self.render_slots:
-                png = await asyncio.to_thread(book.render, page)
+                png = await asyncio.to_thread(book.render, page, collected)
         except (OSError, ValueError):
             logger.exception("Failed to render the field guide card")
             lines = [f"{title} · 第 {page}/{pages} 页"]
@@ -326,7 +446,9 @@ class FieldGuide(Star):
                 lines.append(
                     " · ".join(
                         [
-                            item["name"],
+                            item["name"]
+                            if collected is None
+                            else f"{item['name']}（{'已收集' if item['id'] in collected else '未收集'}）",
                             item["rarity"],
                             item["region"],
                             item["habitat"],
@@ -520,6 +642,7 @@ class FieldGuide(Star):
                 event.unified_msg_origin,
                 bool(event.get_extra("_session_isolated")),
                 book,
+                event.get_platform_id(),
             )
             if len(self.qq_books) > 512:
                 self.qq_books.popitem(last=False)
@@ -617,9 +740,17 @@ class FieldGuide(Star):
             book = entry.guide
             event_id = interaction.event_id or f"INTERACTION_CREATE:{click_id}"
             buttons, links = self._page_controls(book, page, token)
+            collected = None
+            if book.show_progress:
+                try:
+                    collected = await self._collection(entry.platform_id, sender)
+                except Exception:
+                    logger.exception(
+                        "Could not read collection marks for the clicking user"
+                    )
             try:
                 async with self.render_slots:
-                    png = await asyncio.to_thread(book.render, page)
+                    png = await asyncio.to_thread(book.render, page, collected)
             except (OSError, ValueError):
                 logger.exception("Failed to render QQ callback page")
                 png = f"「{book.title}」第 {page}/{book.pages} 页出图失败，请稍后重试。"

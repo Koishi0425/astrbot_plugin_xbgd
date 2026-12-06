@@ -1,3 +1,4 @@
+from collections.abc import Set
 from io import BytesIO
 from pathlib import Path
 
@@ -43,6 +44,8 @@ def render_card(
     pages: int,
     detail: bool,
     font_path: str = "",
+    *,
+    collected: Set[str] | None = None,
 ) -> bytes:
     """Draw an illustrated catalog page or the conditions for one species.
 
@@ -53,6 +56,7 @@ def render_card(
         pages: Total number of result pages.
         detail: Whether to show all conditions for the first entry.
         font_path: Optional custom font path with Chinese characters.
+        collected: IDs marked by the reader, or None before their first import.
 
     Returns:
         Encoded PNG image bytes.
@@ -139,7 +143,17 @@ def render_card(
         label(524, 792, item["weather"], 26, ink, bold=True)
     else:
         heading = title if len(title) <= 11 else title[:10] + "…"
-        label(40, 108, heading, 45, ink, bold=True)
+        heading_size = 45
+        if collected is not None:
+            heading = title
+            for heading_size in (45, 32, 27):
+                if draw.textlength(heading, font=fonts[heading_size]) <= 550:
+                    break
+            else:
+                while draw.textlength(heading + "…", font=fonts[heading_size]) > 550:
+                    heading = heading[:-1]
+                heading += "…"
+        label(40, 108, heading, heading_size, ink, bold=True)
         label(659, 105, f"{page} / {pages}", 23, ink, anchor="mm")
         for index, item in enumerate(entries):
             y = 170 + 130 * index
@@ -168,6 +182,31 @@ def render_card(
         if draw.textlength(hint, font=fonts[23]) > 671:
             hint = "查详情：杏鲍菇攻略 " + entries[0]["name"]
         label(44, canvas.height - 44, hint, 23)
+
+    if collected is not None:
+        for index, item in enumerate(entries[:1] if detail else entries):
+            y = 111 if detail else 204 + 130 * index
+            marked = item["id"] in collected
+            if marked:
+                draw.rounded_rectangle((505, y - 18, 622, y + 18), 18, fill="#346447")
+                draw.line(
+                    [(517, y), (522, y + 5), (533, y - 6)],
+                    fill="white",
+                    width=3,
+                    joint="curve",
+                )
+            else:
+                draw.rounded_rectangle(
+                    (505, y - 18, 622, y + 18), 18, fill="#F5F6ED", outline="#ABB6A7"
+                )
+                draw.ellipse((518, y - 7, 532, y + 7), outline="#71806C", width=2)
+            label(
+                542,
+                y,
+                "已收集" if marked else "未收集",
+                23,
+                "white" if marked else "#52634F",
+            )
 
     output = BytesIO()
     canvas.save(output, format="PNG")

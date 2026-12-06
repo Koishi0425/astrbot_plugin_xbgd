@@ -39,13 +39,14 @@ FILTER_HELP = (
 )
 
 
-def apply_conditions(records, tokens, vocabulary):
+def apply_conditions(records, tokens, vocabulary, defaults=None):
     """Select matching creatures and separate any remaining name keywords.
 
     Args:
         records: Creatures already restricted to the requested category.
         tokens: Words following the category in the user's query.
         vocabulary: Mapping of compact condition labels to catalogue fields.
+        defaults: Exact matches for fields that the reader did not specify.
 
     Returns:
         Matching records, remaining name tokens, and the display labels.
@@ -71,6 +72,8 @@ def apply_conditions(records, tokens, vocabulary):
         filters.setdefault(field, []).append((normalized, strict))
         labels.append(token)
 
+    for field, value in (defaults or {}).items():
+        filters.setdefault(field, [(value, True)])
     for field, choices in filters.items():
         selected = []
         for record in records:

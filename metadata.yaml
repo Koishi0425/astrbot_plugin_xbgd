@@ -1,7 +1,7 @@
 name: astrbot_plugin_xbgd
 display_name: 星布谷地图鉴手册
-desc: 在 QQ 查生物出没条件、菜谱食材与效果，以及鲜花采集地点和自交、杂交培育图。
-version: v1.4.2
+desc: 在 QQ 查生物、菜谱和鲜花，导入网页收集进度，按当前昼夜推荐未收集生物。
+version: v1.5.0
 author: glmg
 category: game
 repo: https://github.com/Koishi0425/astrbot_plugin_xbgd
