@@ -47,9 +47,9 @@
 
 友邻的送礼偏好分为喜爱、好感和反感。亲密度能力按资料中的解锁等级列出，鹤玉尚待补充。[布谷工具箱友邻攻略](https://bugu.nsun200512.cc/neighbors)
 
-默认按页获取立绘，缓存在 `data/plugin_data/astrbot_plugin_xbgd/neighbors/`。命中缓存后直接从本机读取。断网时仍可查询随插件安装的文字资料。
+发送 `xbg攻略 云果` 等友邻详情指令，「喜爱」栏会显示每件礼物的游戏图标与名称。立绘按页获取，外部礼物图标仅在查询对应友邻的详情时加载。图片缓存在 `data/plugin_data/astrbot_plugin_xbgd/neighbors/`，礼物图标位于其中的 `gifts/` 子目录。图片暂时无法获取时仍可查看物品名。
 
-可将独立立绘资源包解压到 `data/plugin_data/astrbot_plugin_xbgd/`，让机器人第一次查图就使用本地文件。v1.6.1 的大图排版也支持旧缓存。如需提升已有立绘的清晰度，可将 `xbgd-neighbor-portraits-v2.zip` 解压覆盖到同一目录。Docker 部署请解压到容器内该数据目录对应的持久化卷。
+可以将友邻资源包 `xbgd-neighbor-assets-v3.zip` 解压到 `data/plugin_data/astrbot_plugin_xbgd/`，预装高清立绘及礼物图标。已有立绘缓存可以继续使用。Docker 部署请解压到容器内该数据目录对应的持久化卷。
 
 也可以将同一资源包解压到网站根目录，然后在 AstrBot 插件配置的 `neighbor_asset_base_url` 中填入对应的 HTTPS 目录，例如 `https://xbgd.glmg.moe/neighbors`。
 

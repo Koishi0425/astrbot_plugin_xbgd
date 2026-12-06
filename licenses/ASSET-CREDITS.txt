@@ -17,6 +17,7 @@ assets/flowers/ 中的 87 张鲜花图标与配方来自下列鲜花攻略。原
 https://bugu.nsun200512.cc/flowers
 
 友邻档案、喜爱、好感、反感、亲密度能力和角色立绘来自布谷工具箱（NSun200512）的友邻攻略。原始立绘地址记录在 data/neighbors.json，游戏美术权利归原权利人。
+友邻喜爱物品的游戏图标依据同一攻略中各物品的原图核对，地址逐项收录于 data/neighbor-gifts.json。
 https://bugu.nsun200512.cc/neighbors
 
 assets/font.otf 为 XBGD Guide Sans Regular，基于 Noto Sans SC Regular 2.004（© 2014–2021 Adobe）制作的字体子集。子集保留图鉴及卡片文案用字、GB 2312 常用汉字和常用标点。上游字体和本子集均以 SIL Open Font License 1.1 分发，完整许可见同目录 NotoSansSC-OFL.txt。

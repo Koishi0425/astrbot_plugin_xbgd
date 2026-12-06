@@ -25,7 +25,7 @@ from .flower_cards import (
     render_flower_card,
 )
 from .flowers import find_flowers
-from .neighbor_assets import neighbor_portrait
+from .neighbor_assets import neighbor_gift_icon, neighbor_portrait
 from .neighbor_cards import render_neighbor_card
 from .progress import decode_progress, progress_key
 from .qq_callbacks import QQCallbacks
@@ -103,6 +103,7 @@ class GuidePages:
         collected: frozenset[str] | None = None,
         *,
         portraits: dict[str, Path] | None = None,
+        gifts: dict[str, Path] | None = None,
     ) -> bytes:
         """Render one page from the original query result.
 
@@ -110,6 +111,7 @@ class GuidePages:
             page: Validated one-based page.
             collected: Optional snapshot belonging to the reader of this page.
             portraits: Available local portraits keyed by neighbor name.
+            gifts: Available item icons keyed by the exact gift name.
 
         Returns:
             A PNG ready to send to QQ.
@@ -117,7 +119,7 @@ class GuidePages:
         entries = self.entries_for(page)
         args = (entries, self.title, page, self.pages, self.detail)
         if portraits is not None:
-            return self.renderer(*args, portraits=portraits)
+            return self.renderer(*args, portraits=portraits, gifts=gifts)
         if self.cultivar is not None:
             return self.renderer(*args, self.cultivar)
         if self.show_progress and collected is not None:
@@ -159,6 +161,9 @@ class FieldGuide(Star):
         self.neighbors = json.loads((ROOT / "data/neighbors.json").read_text("utf-8"))[
             "neighbors"
         ]
+        self.neighbor_gifts = json.loads(
+            (ROOT / "data/neighbor-gifts.json").read_text("utf-8")
+        )
         self.neighbor_asset_base_url = (config or {}).get("neighbor_asset_base_url", "")
         catalogue = json.loads((ROOT / "data/flowers.json").read_text("utf-8"))
         locations = json.loads((ROOT / "data/flower_locations.json").read_text("utf-8"))
@@ -501,7 +506,7 @@ class FieldGuide(Star):
     async def _render_page(
         self, book: GuidePages, page: int, collected: frozenset[str] | None = None
     ) -> bytes:
-        """Prepare visible portraits and render a requested guide page.
+        """Prepare artwork for the visible guide page and render it.
 
         Args:
             book: Query shared by typed commands and QQ paging buttons.
@@ -512,27 +517,49 @@ class FieldGuide(Star):
             Encoded guide image.
         """
         portraits = None
+        gifts = {}
         if book.renderer is render_neighbor_card:
             portraits = {}
             entries = book.entries_for(page)
+            remote_gifts = {}
+            if book.detail:
+                for name in entries[0]["likes"]:
+                    icon = self.neighbor_gifts.get(name)
+                    if icon and icon.get("art"):
+                        gifts[name] = ROOT / "assets" / icon["art"]
+                    elif icon:
+                        remote_gifts[name] = icon["source"]
             try:
                 cache = StarTools.get_data_dir("astrbot_plugin_xbgd") / "neighbors"
-                paths = await asyncio.gather(
-                    *(
-                        neighbor_portrait(
-                            item, cache, base_url=self.neighbor_asset_base_url
+                paths, gift_paths = await asyncio.gather(
+                    asyncio.gather(
+                        *(
+                            neighbor_portrait(
+                                item, cache, base_url=self.neighbor_asset_base_url
+                            )
+                            for item in entries
                         )
-                        for item in entries
-                    )
+                    ),
+                    asyncio.gather(
+                        *(
+                            neighbor_gift_icon(
+                                url, cache, base_url=self.neighbor_asset_base_url
+                            )
+                            for url in remote_gifts.values()
+                        )
+                    ),
                 )
                 portraits = {
                     item["name"]: path for item, path in zip(entries, paths) if path
                 }
+                gifts.update(
+                    (name, path) for name, path in zip(remote_gifts, gift_paths) if path
+                )
             except (RuntimeError, OSError):
-                logger.warning("Neighbor portrait cache unavailable")
+                logger.warning("Neighbor artwork cache unavailable")
         async with self.render_slots:
             return await asyncio.to_thread(
-                book.render, page, collected, portraits=portraits
+                book.render, page, collected, portraits=portraits, gifts=gifts
             )
 
     async def _neighbor_page(

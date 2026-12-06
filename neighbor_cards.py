@@ -24,6 +24,7 @@ def render_neighbor_card(
     detail: bool,
     *,
     portraits: dict[str, Path] | None = None,
+    gifts: dict[str, Path] | None = None,
 ) -> bytes:
     """Compose one directory page or an individual neighbor's gift guide.
 
@@ -34,6 +35,7 @@ def render_neighbor_card(
         pages: Total number of directory pages.
         detail: Whether to show the first neighbor's preferences and abilities.
         portraits: Available local portrait files keyed by neighbor name.
+        gifts: Available local item icons keyed by the exact favorite gift name.
 
     Returns:
         RGB PNG bytes for the reply.
@@ -52,8 +54,8 @@ def render_neighbor_card(
     headings = [] if detail else _lines(title or "友邻手册", fonts[42], 570)
     header_height = 132 if detail else 82 + len(headings) * 51
     if detail:
-        artwork = _read_portrait((portraits or {}).get(first["name"]))
-        body = _detail_body(first, fonts, artwork)
+        artwork = _read_art((portraits or {}).get(first["name"]))
+        body = _detail_body(first, fonts, artwork, gifts or {})
     else:
         body = Image.new("RGB", (WIDTH, 16 + ((len(entries) + 1) // 2) * 314), PAPER)
         draw = ImageDraw.Draw(body)
@@ -63,7 +65,7 @@ def render_neighbor_card(
             draw.rounded_rectangle(
                 (x, y, x + 348, y + 301), 21, fill="#FFFDFA", outline="#E1D3CB", width=2
             )
-            artwork = _read_portrait((portraits or {}).get(item["name"]))
+            artwork = _read_art((portraits or {}).get(item["name"]))
             if artwork is not None:
                 art = ImageOps.contain(artwork, (320, 202), Image.Resampling.LANCZOS)
                 body.paste(
@@ -146,11 +148,11 @@ def render_neighbor_card(
     return output.getvalue()
 
 
-def _read_portrait(path: Path | None) -> Image.Image | None:
+def _read_art(path: Path | None) -> Image.Image | None:
     """Load the illustration at its visible bounds for proportional resizing.
 
     Args:
-        path: Cached artwork on disk, when available.
+        path: Cached or bundled artwork on disk, when available.
 
     Returns:
         A cropped RGBA image, or None for missing or unreadable artwork.
@@ -167,23 +169,92 @@ def _read_portrait(path: Path | None) -> Image.Image | None:
     return None
 
 
-def _detail_body(item: dict, fonts: dict, artwork: Image.Image | None) -> Image.Image:
+def _favorite_panel(
+    names: list[str], gifts: dict[str, Path], fonts: dict
+) -> Image.Image | None:
+    """Pair each available favorite icon with its complete item name.
+
+    Args:
+        names: Favorite gifts in catalogue order.
+        gifts: Local item icons keyed by exact gift name.
+        fonts: Font instances indexed by pixel size.
+
+    Returns:
+        Illustrated panel, or None to use the compact text row when all art is missing.
+    """
+    icons = [_read_art(gifts.get(name)) for name in names]
+    if not any(icons):
+        return None
+    columns = min(5, len(names))
+    cell_width = 680 // columns
+    labels = [_lines(name, fonts[24], cell_width - 18) for name in names]
+    row_heights = [
+        114 + 31 * max(len(label) for label in labels[i : i + columns])
+        for i in range(0, len(names), columns)
+    ]
+    panel = Image.new("RGB", (714, 58 + sum(row_heights) + 10), PAPER)
+    draw = ImageDraw.Draw(panel)
+    draw.rounded_rectangle(
+        (0, 0, panel.width - 1, panel.height - 1), 19, fill="#FBEBDE"
+    )
+    draw.rounded_rectangle((21, 21, 27, 43), 3, fill="#954E45")
+    draw.text(
+        (39, 32), "喜爱", font=fonts[26], fill="#954E45", stroke_width=1, anchor="lm"
+    )
+    top = 56
+    for index, (icon, lines) in enumerate(zip(icons, labels)):
+        row, column = divmod(index, columns)
+        height = row_heights[row]
+        left = 17 + column * cell_width
+        center = left + cell_width // 2
+        draw.rounded_rectangle(
+            (left + 3, top, left + cell_width - 4, top + height - 8),
+            radius=13,
+            fill="#FFF9F2",
+        )
+        if icon is not None:
+            icon = ImageOps.contain(
+                icon, (cell_width - 18, 86), Image.Resampling.LANCZOS
+            )
+            panel.paste(
+                icon,
+                (center - icon.width // 2, top + 6 + (86 - icon.height) // 2),
+                icon,
+            )
+            name_y = top + 111
+        else:
+            name_y = top + (height - 8 - (len(lines) - 1) * 31) // 2
+        for line in lines:
+            draw.text((center, name_y), line, font=fonts[24], fill=INK, anchor="mm")
+            name_y += 31
+        if column == columns - 1:
+            top += height
+    return panel
+
+
+def _detail_body(
+    item: dict, fonts: dict, artwork: Image.Image | None, gifts: dict[str, Path]
+) -> Image.Image:
     """Lay out variable-height gift preferences and affinity unlocks.
 
     Args:
         item: Neighbor profile from the local guide.
         fonts: Font instances indexed by pixel size.
         artwork: Portrait cropped to its visible pixels.
+        gifts: Available local icons for the favorite gift panel.
 
     Returns:
         Illustrated card body with gift preferences and abilities.
     """
+    favorite_panel = _favorite_panel(item["likes"], gifts, fonts)
     sections = []
     for key, heading, accent, tint in (
         ("likes", "喜爱", "#954E45", "#FBEBDE"),
         ("goodwill", "好感", "#476B5B", "#EAF1E7"),
         ("dislikes", "反感", "#715675", "#EFE9F0"),
     ):
+        if key == "likes" and favorite_panel is not None:
+            continue
         value = "、".join(item[key]) or "资料待补"
         rows = [(line, False) for line in _lines(value, fonts[26], 516)]
         sections.append((heading, rows, accent, tint))
@@ -205,7 +276,12 @@ def _detail_body(item: dict, fonts: dict, artwork: Image.Image | None) -> Image.
     y = 18 if artwork is None else HERO_HEIGHT + 32
     body = Image.new(
         "RGB",
-        (WIDTH, y + sum(40 + 38 * len(rows) for _, rows, _, _ in sections)),
+        (
+            WIDTH,
+            y
+            + (favorite_panel.height + 14 if favorite_panel is not None else 0)
+            + sum(40 + 38 * len(rows) for _, rows, _, _ in sections),
+        ),
         PAPER,
     )
     draw = ImageDraw.Draw(body)
@@ -216,6 +292,9 @@ def _detail_body(item: dict, fonts: dict, artwork: Image.Image | None) -> Image.
         body.paste(
             art, ((WIDTH - art.width) // 2, 16 + (HERO_HEIGHT - art.height) // 2), art
         )
+    if favorite_panel is not None:
+        body.paste(favorite_panel, (23, y))
+        y += favorite_panel.height + 14
     for heading, rows, accent, tint in sections:
         bottom = y + 26 + 38 * len(rows)
         draw.rounded_rectangle((23, y, 737, bottom), 19, fill=tint)
