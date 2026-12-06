@@ -3,12 +3,12 @@
 import asyncio
 import json
 import re
+import secrets
 from collections import OrderedDict
-from io import BytesIO
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
-
-from PIL import Image as PillowImage
 
 from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent, filter
@@ -24,6 +24,8 @@ from .flower_cards import (
     render_flower_card,
 )
 from .flowers import find_flowers
+from .qq_callbacks import QQCallbacks
+from .qq_pages import QQPageDeliveryUnknown, send_qq_page
 from .recipe_cards import render_recipe_card
 
 ROOT = Path(__file__).resolve().parent
@@ -54,6 +56,50 @@ HELP = (
     "杏鲍菇攻略 海产 2　查看第二页\n"
     "xbg攻略 上页 / xbg攻略 下页　翻动你刚查看的列表"
 )
+
+
+@dataclass
+class GuidePages:
+    """A fixed query result shared by typed commands and QQ buttons."""
+
+    query: str
+    title: str
+    records: list[dict]
+    pages: int
+    detail: bool
+    renderer: Callable[..., bytes]
+    cultivar: str | None = None
+
+    def render(self, page: int) -> bytes:
+        """Render one page from the original query result.
+
+        Args:
+            page: Validated one-based page.
+
+        Returns:
+            A PNG ready to send to QQ.
+        """
+        entries = (
+            self.records
+            if self.detail
+            else self.records[(page - 1) * PER_PAGE : page * PER_PAGE]
+        )
+        args = (entries, self.title, page, self.pages, self.detail)
+        if self.cultivar is not None:
+            return self.renderer(*args, self.cultivar)
+        return self.renderer(*args)
+
+
+@dataclass
+class QQBook:
+    """Associate callback pages with the bot and chat that received the card."""
+
+    client: object
+    group_id: str | None
+    user_id: str | None
+    origin: str
+    isolated: bool
+    guide: GuidePages
 
 
 class FieldGuide(Star):
@@ -89,6 +135,24 @@ class FieldGuide(Star):
         self.last_lists: OrderedDict[tuple[str, str], tuple[str, int, int]] = (
             OrderedDict()
         )
+        self.qq_books: OrderedDict[str, QQBook] = OrderedDict()
+        self.qq_clicks: OrderedDict[tuple[int, str], None] = OrderedDict()
+        self.qq_callbacks = QQCallbacks(self._on_page_click)
+
+    @filter.on_platform_loaded()
+    async def on_platform_ready(self):
+        """Register the click handler on newly loaded official QQ clients."""
+        self.qq_callbacks.sync(self.context.platform_manager.platform_insts)
+
+    async def initialize(self):
+        """Attach to already running clients when the plugin is hot-loaded."""
+        await self.on_platform_ready()
+
+    async def terminate(self):
+        """Remove listeners and release cached queries when unloading."""
+        self.qq_callbacks.close()
+        self.qq_books.clear()
+        self.qq_clicks.clear()
 
     @filter.regex(PREFIX)
     async def guide(self, event: AstrMessageEvent):
@@ -238,16 +302,17 @@ class FieldGuide(Star):
             )
             return
         selected = matches[(page - 1) * PER_PAGE : page * PER_PAGE]
+        book = GuidePages(
+            query or "生物",
+            title,
+            matches,
+            pages,
+            detail,
+            render_recipe_card if recipe_query else render_card,
+        )
         try:
             async with self.render_slots:
-                png = await asyncio.to_thread(
-                    render_recipe_card if recipe_query else render_card,
-                    selected,
-                    title,
-                    page,
-                    pages,
-                    detail,
-                )
+                png = await asyncio.to_thread(book.render, page)
         except (OSError, ValueError):
             logger.exception("Failed to render the field guide card")
             lines = [f"{title} · 第 {page}/{pages} 页"]
@@ -273,9 +338,7 @@ class FieldGuide(Star):
                 )
             yield event.plain_result("\n".join(lines))
             return
-        async for reply in self._send_card(
-            event, png, None if detail else query or "生物", page, pages
-        ):
+        async for reply in self._send_card(event, png, None if detail else book, page):
             yield reply
 
     async def _flower_page(
@@ -311,17 +374,12 @@ class FieldGuide(Star):
         entries = (
             matches if detail else matches[(page - 1) * PER_PAGE : page * PER_PAGE]
         )
+        book = GuidePages(
+            query, title, matches, pages, detail, render_flower_card, cultivar
+        )
         try:
             async with self.render_slots:
-                card = await asyncio.to_thread(
-                    render_flower_card,
-                    entries,
-                    title,
-                    page,
-                    pages,
-                    detail,
-                    cultivar,
-                )
+                card = await asyncio.to_thread(book.render, page)
         except (OSError, ValueError):
             logger.exception("Failed to render the flower guide card")
             lines = [f"{title} · 第 {page}/{pages} 页"]
@@ -351,139 +409,241 @@ class FieldGuide(Star):
                     method = "自交" if first == second else "杂交"
                     lines.append(f"{method}　{first} × {second} → {route['result']}")
             card = "\n".join(lines)
-        async for reply in self._send_card(event, card, query, page, pages):
+        async for reply in self._send_card(event, card, book, page):
             yield reply
+
+    @staticmethod
+    def _page_controls(book: GuidePages, page: int, token: str | None):
+        """Build QQ keyboard buttons and their text-only equivalents.
+
+        Args:
+            book: Query whose pages the buttons address.
+            page: Page currently displayed.
+            token: Identifier for a callback-enabled card, or None for command buttons.
+
+        Returns:
+            Button objects and Markdown links for clients without custom keyboards.
+        """
+        buttons = []
+        links = []
+        for target, label in (
+            (page - 1, "上一页"),
+            (page, f"{page} / {book.pages}"),
+            (page + 1, "下一页"),
+        ):
+            if not 1 <= target <= book.pages:
+                continue
+            command = f"杏鲍菇攻略 {book.query} {target}"
+            links.append(
+                f'<qqbot-cmd-input text="{quote(command, safe="")}" '
+                f'show="{quote(label, safe="")}" reference="false" />'
+            )
+            action = {"permission": {"type": 2}, "unsupport_tips": f"请发送：{command}"}
+            if token is not None:
+                action.update(type=1, data=f"xbgd:page:{token}:{target}")
+            else:
+                action.update(type=2, data=command, enter=True)
+            buttons.append(
+                {
+                    "id": f"page_{target}",
+                    "render_data": {"label": label, "visited_label": label, "style": 1},
+                    "action": action,
+                }
+            )
+        return buttons, links
+
+    def _remember_page(self, origin: str, sender: str, book: GuidePages, page: int):
+        """Remember where this reader can continue with a typed paging command.
+
+        Args:
+            origin: AstrBot message origin, including session isolation if enabled.
+            sender: ID of the reader who requested this page.
+            book: The selected guide and its original query.
+            page: Page displayed to the reader.
+        """
+        key = (origin, sender)
+        self.last_lists[key] = (book.query, page, book.pages)
+        self.last_lists.move_to_end(key)
+        if len(self.last_lists) > 512:
+            self.last_lists.popitem(last=False)
 
     async def _send_card(
         self,
         event: AstrMessageEvent,
         png: bytes | str,
-        list_query: str | None,
+        book: GuidePages | None,
         page: int,
-        pages: int,
     ):
-        """Deliver a guide page and retain its navigation context.
+        """Deliver the first card for a typed command and attach paging controls.
 
         Args:
-            event: Incoming event to reply to.
-            png: Rendered PNG bytes or fallback text.
-            list_query: Command to use for navigation, or None for a standalone reply.
-            page: Current one-based page.
-            pages: Number of pages in the result.
+            event: Incoming AstrBot message event.
+            png: Rendered image or fallback text.
+            book: The query result for a paginated guide.
+            page: Validated page number.
 
         Yields:
-            An AstrBot result when the official QQ API does not deliver the page directly.
+            A regular AstrBot reply when native QQ delivery is unavailable.
         """
-        if list_query is not None:
-            reader = (event.unified_msg_origin, event.get_sender_id())
-            self.last_lists[reader] = (list_query, page, pages)
-            self.last_lists.move_to_end(reader)
-            if len(self.last_lists) > 512:
-                self.last_lists.popitem(last=False)
+        if book is not None:
+            self._remember_page(
+                event.unified_msg_origin, event.get_sender_id(), book, page
+            )
         if isinstance(png, str):
             yield event.plain_result(png)
             return
-        image = Image.fromBytes(png)
+        platform = event.get_platform_name()
         if (
-            list_query is None
-            or pages < 2
-            or event.get_platform_name()
-            not in {
-                "qq_official",
-                "qq_official_webhook",
-            }
+            book is None
+            or book.pages < 2
+            or platform not in {"qq_official", "qq_official_webhook"}
         ):
-            yield event.chain_result([image])
+            yield event.chain_result([Image.fromBytes(png)])
             return
-
-        # Embed the rendered card in the same Markdown message as its keyboard.
-        source = event.message_obj.raw_message
-        group_id = getattr(source, "group_openid", None)
-        user_id = getattr(getattr(source, "author", None), "user_openid", None)
-        if not group_id and not user_id:
-            yield event.chain_result([image])
+        raw = event.message_obj.raw_message
+        group = getattr(raw, "group_openid", None)
+        user = (
+            None
+            if group
+            else getattr(getattr(raw, "author", None), "user_openid", None)
+        )
+        if not (group or user):
+            yield event.chain_result([Image.fromBytes(png)])
             return
-        buttons = []
-        command_links = []
-        for target, label in (
-            (page - 1, "上一页"),
-            (page, f"{page} / {pages}"),
-            (page + 1, "下一页"),
-        ):
-            if 1 <= target <= pages:
-                command = f"杏鲍菇攻略 {list_query} {target}"
-                command_links.append(
-                    f'<qqbot-cmd-input text="{quote(command, safe="")}" '
-                    f'show="{quote(label, safe="")}" reference="false" />'
-                )
-                buttons.append(
-                    {
-                        "id": f"page_{target}",
-                        "render_data": {
-                            "label": label,
-                            "visited_label": label,
-                            "style": 1,
-                        },
-                        "action": {
-                            "type": 2,
-                            "permission": {"type": 2},
-                            "data": command,
-                            "enter": True,
-                            "unsupport_tips": f"请发送：{command}",
-                        },
-                    }
-                )
-        from botpy.errors import ForbiddenError, ServerError
-
-        from .qq_media import delete_card, upload_card
-
-        api = event.bot.api
-        material_id = None
-        try:
-            media_url, material_id = await upload_card(api, png)
-        except Exception as exc:
-            logger.debug(
-                "QQ Markdown material upload unavailable: %s", type(exc).__name__
+        token = None
+        if self.qq_callbacks.bind(event.bot, platform):
+            token = secrets.token_urlsafe(12)
+            self.qq_books[token] = QQBook(
+                event.bot,
+                group,
+                user,
+                event.unified_msg_origin,
+                bool(event.get_extra("_session_isolated")),
+                book,
             )
-            try:
-                media_url = await image.register_to_file_service()
-            except Exception:
-                yield event.chain_result([image])
-                return
-        with PillowImage.open(BytesIO(png)) as card:
-            content = f"![图鉴 #{card.width}px #{card.height}px]({media_url})"
-        payload = {
-            "msg_type": 2,
-            "msg_id": event.message_obj.message_id,
-            "msg_seq": 10001,
-            "markdown": {"content": content},
-            "keyboard": {"content": {"rows": [{"buttons": buttons}]}},
-        }
-        send = api.post_group_message if group_id else api.post_c2c_message
-        recipient = {"group_openid": group_id} if group_id else {"openid": user_id}
+            if len(self.qq_books) > 512:
+                self.qq_books.popitem(last=False)
+        buttons, links = self._page_controls(book, page, token)
         try:
-            try:
-                await send(**recipient, **payload)
-            except (ForbiddenError, ServerError):
-                # Accounts without custom keyboards can still use Markdown command links.
-                payload.pop("keyboard")
-                payload["msg_seq"] += 1
-                payload["markdown"] = {
-                    "content": content + "\n\n" + "　".join(command_links)
-                }
-                await send(**recipient, **payload)
-        except Exception as exc:
-            logger.debug("QQ interactive page unavailable: %s", type(exc).__name__)
-            yield event.chain_result([image])
+            sent = await send_qq_page(
+                event.bot.api,
+                png,
+                group_id=group,
+                user_id=user,
+                msg_id=event.message_obj.message_id,
+                buttons=buttons,
+                command_links=links,
+            )
+        except QQPageDeliveryUnknown:
+            logger.warning("QQ did not confirm delivery of the initial guide page")
+            event.stop_event()
             return
-        finally:
-            if material_id:
-                try:
-                    await delete_card(api, material_id)
-                except Exception as exc:
-                    logger.warning(
-                        "Could not remove QQ card material %s: %s",
-                        material_id,
-                        type(exc).__name__,
-                    )
-        event.stop_event()
+        if sent:
+            event.stop_event()
+            return
+        if token is not None:
+            self.qq_books.pop(token, None)
+        yield event.chain_result([Image.fromBytes(png)])
+
+    async def _on_page_click(self, client, interaction):
+        """Acknowledge a QQ keyboard click and passively send a new page to its chat.
+
+        Args:
+            client: The authenticated client that received the button event.
+            interaction: A botpy button notification, including both QQ event IDs.
+        """
+        click_id = interaction.id
+        if not click_id:
+            return
+        dedup_key = (id(client), click_id)
+        if dedup_key in self.qq_clicks:
+            return
+        self.qq_clicks[dedup_key] = None
+        if len(self.qq_clicks) > 2048:
+            self.qq_clicks.popitem(last=False)
+
+        data = interaction.data.resolved.button_data
+        match = re.fullmatch(r"xbgd:page:([A-Za-z0-9_-]{16}):([1-9][0-9]{0,3})", data)
+        entry = self.qq_books.get(match[1]) if match else None
+        chat_type = interaction.chat_type
+        if chat_type is None:
+            chat_type = {"group": 1, "c2c": 2}.get(interaction.scene)
+        group = interaction.group_openid if chat_type == 1 else None
+        user = interaction.user_openid if chat_type == 2 else None
+        sender = interaction.group_member_openid if group else user
+        code = 1
+        if match and entry:
+            if (
+                entry.client is not client
+                or (entry.group_id, entry.user_id) != (group, user)
+                or not sender
+            ):
+                code = 4
+            elif int(match[2]) <= entry.guide.pages:
+                code = 0
+
+        if code == 0:
+            origin = entry.origin
+            if entry.isolated and group:
+                origin = f"{origin.rsplit(':', 1)[0]}:{sender}_{group}"
+            if self.context is not None:
+                base_origin = f"{origin.rsplit(':', 1)[0]}:{group or user}"
+                config = self.context.get_config(base_origin)
+                enabled = config.get("plugin_set", ["*"])
+                settings = config.get("platform_settings", {})
+                allowed = {
+                    str(value).strip()
+                    for value in settings.get("id_whitelist", ())
+                    if str(value).strip()
+                }
+                admin_exempt = sender in config.get("admins_id", ()) and settings.get(
+                    "wl_ignore_admin_on_group" if group else "wl_ignore_admin_on_friend"
+                )
+                if (enabled != ["*"] and "astrbot_plugin_xbgd" not in enabled) or (
+                    settings.get("enable_id_white_list")
+                    and allowed
+                    and not admin_exempt
+                    and origin not in allowed
+                    and group not in allowed
+                ):
+                    code = 4
+        try:
+            await client.api.on_interaction_result(click_id, code)
+            if code != 0:
+                return
+            token, page = match[1], int(match[2])
+            if token in self.qq_books:
+                self.qq_books.move_to_end(token)
+            book = entry.guide
+            event_id = interaction.event_id or f"INTERACTION_CREATE:{click_id}"
+            buttons, links = self._page_controls(book, page, token)
+            try:
+                async with self.render_slots:
+                    png = await asyncio.to_thread(book.render, page)
+            except (OSError, ValueError):
+                logger.exception("Failed to render QQ callback page")
+                png = f"「{book.title}」第 {page}/{book.pages} 页出图失败，请稍后重试。"
+            sent = await send_qq_page(
+                client.api,
+                png,
+                group_id=group,
+                user_id=user,
+                event_id=event_id,
+                buttons=buttons,
+                command_links=links,
+            )
+            if sent:
+                self._remember_page(origin, sender, book, page)
+            else:
+                await send_qq_page(
+                    client.api,
+                    f"「{book.title}」第 {page}/{book.pages} 页发送失败，可再次点击翻页。",
+                    group_id=group,
+                    user_id=user,
+                    event_id=event_id,
+                )
+        except QQPageDeliveryUnknown:
+            logger.warning("QQ did not confirm delivery of a callback guide page")
+            return
+        except Exception:
+            logger.exception("Failed to acknowledge or deliver a QQ guide page")
