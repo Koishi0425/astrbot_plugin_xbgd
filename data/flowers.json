@@ -1,0 +1,1464 @@
+{
+  "source": "https://bugu.nsun200512.cc/flowers",
+  "dataSource": "https://bugu.nsun200512.cc/api/flowers",
+  "species": [
+    {
+      "name": "百合",
+      "count": 6,
+      "origin": "禾夏初始花种"
+    },
+    {
+      "name": "帝王花",
+      "count": 6,
+      "origin": "塔法初始花种"
+    },
+    {
+      "name": "风铃草",
+      "count": 7,
+      "origin": "星海花"
+    },
+    {
+      "name": "朱顶红",
+      "count": 6,
+      "origin": "塔法初始花种"
+    },
+    {
+      "name": "向日葵",
+      "count": 6,
+      "origin": "塔法初始花种"
+    },
+    {
+      "name": "雏菊",
+      "count": 6,
+      "origin": "禾夏初始花种"
+    },
+    {
+      "name": "月季",
+      "count": 6,
+      "origin": "禾夏初始花种"
+    },
+    {
+      "name": "小丽花",
+      "count": 7,
+      "origin": "星海花"
+    },
+    {
+      "name": "紫罗兰",
+      "count": 8,
+      "origin": "星海花"
+    },
+    {
+      "name": "美人蕉",
+      "count": 7,
+      "origin": "星海花"
+    },
+    {
+      "name": "大花马齿苋",
+      "count": 8,
+      "origin": "星海花"
+    },
+    {
+      "name": "百子莲",
+      "count": 7,
+      "origin": "星海花"
+    },
+    {
+      "name": "冰凌花",
+      "count": 7,
+      "origin": "星海花"
+    }
+  ],
+  "flowers": [
+    {
+      "id": 1,
+      "name": "黄百合",
+      "species": "百合",
+      "color": "黄色",
+      "grade": "C",
+      "area": "禾夏",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%90%88/%E9%BB%84%E7%99%BE%E5%90%88.png?v=1791789872000",
+      "art": "flowers/001.webp"
+    },
+    {
+      "id": 2,
+      "name": "白百合",
+      "species": "百合",
+      "color": "白色",
+      "grade": "C",
+      "area": "禾夏",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%90%88/%E7%99%BD%E7%99%BE%E5%90%88.png?v=1791789792000",
+      "art": "flowers/002.webp"
+    },
+    {
+      "id": 3,
+      "name": "青百合",
+      "species": "百合",
+      "color": "青色",
+      "grade": "C",
+      "area": "禾夏",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%90%88/%E9%9D%92%E7%99%BE%E5%90%88.png?v=1791789938000",
+      "art": "flowers/003.webp"
+    },
+    {
+      "id": 4,
+      "name": "灿黄百合",
+      "species": "百合",
+      "color": "黄色",
+      "grade": "B",
+      "area": "禾夏",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%90%88/%E7%81%BF%E9%BB%84%E7%99%BE%E5%90%88.png?v=1791790006000",
+      "art": "flowers/004.webp"
+    },
+    {
+      "id": 5,
+      "name": "紫霞百合",
+      "species": "百合",
+      "color": "紫色",
+      "grade": "B",
+      "area": "禾夏",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%90%88/%E7%B4%AB%E9%9C%9E%E7%99%BE%E5%90%88.png?v=1791790072000",
+      "art": "flowers/005.webp"
+    },
+    {
+      "id": 6,
+      "name": "黑绒百合",
+      "species": "百合",
+      "color": "黑色,红色",
+      "grade": "A",
+      "area": "禾夏",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%90%88/%E9%BB%91%E7%BB%92%E7%99%BE%E5%90%88.png?v=1791790126000",
+      "art": "flowers/006.webp"
+    },
+    {
+      "id": 7,
+      "name": "白帝王花",
+      "species": "帝王花",
+      "color": "白色",
+      "grade": "C",
+      "area": "塔法",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B8%9D%E7%8E%8B%E8%8A%B1/%E7%99%BD%E5%B8%9D%E7%8E%8B%E8%8A%B1.png?v=1791790528000",
+      "art": "flowers/007.webp"
+    },
+    {
+      "id": 8,
+      "name": "紫帝王花",
+      "species": "帝王花",
+      "color": "紫色",
+      "grade": "C",
+      "area": "塔法",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B8%9D%E7%8E%8B%E8%8A%B1/%E7%B4%AB%E5%B8%9D%E7%8E%8B%E8%8A%B1.png?v=1791790284000",
+      "art": "flowers/008.webp"
+    },
+    {
+      "id": 9,
+      "name": "红帝王花",
+      "species": "帝王花",
+      "color": "红色",
+      "grade": "C",
+      "area": "塔法",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B8%9D%E7%8E%8B%E8%8A%B1/%E7%BA%A2%E5%B8%9D%E7%8E%8B%E8%8A%B1.png?v=1791790710000",
+      "art": "flowers/009.webp"
+    },
+    {
+      "id": 10,
+      "name": "奶桃帝王花",
+      "species": "帝王花",
+      "color": "粉色",
+      "grade": "B",
+      "area": "塔法",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B8%9D%E7%8E%8B%E8%8A%B1/%E5%A5%B6%E6%A1%83%E5%B8%9D%E7%8E%8B%E8%8A%B1.png?v=1791790848000",
+      "art": "flowers/010.webp"
+    },
+    {
+      "id": 11,
+      "name": "瑰茶帝王花",
+      "species": "帝王花",
+      "color": "红色",
+      "grade": "B",
+      "area": "塔法",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B8%9D%E7%8E%8B%E8%8A%B1/%E7%91%B0%E8%8C%B6%E5%B8%9D%E7%8E%8B%E8%8A%B1.png?v=1791791038000",
+      "art": "flowers/011.webp"
+    },
+    {
+      "id": 12,
+      "name": "炽霞帝王花",
+      "species": "帝王花",
+      "color": "红色,黄色",
+      "grade": "A",
+      "area": "塔法",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B8%9D%E7%8E%8B%E8%8A%B1/%E7%82%BD%E9%9C%9E%E5%B8%9D%E7%8E%8B%E8%8A%B1.png?v=1791791078000",
+      "art": "flowers/012.webp"
+    },
+    {
+      "id": 13,
+      "name": "白风铃草",
+      "species": "风铃草",
+      "color": "白色",
+      "grade": "C",
+      "area": "星海花种·禾夏H83区",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%A3%8E%E9%93%83%E8%8D%89/%E7%99%BD%E9%A3%8E%E9%93%83%E8%8D%89.png?v=1791864870000",
+      "art": "flowers/013.webp"
+    },
+    {
+      "id": 14,
+      "name": "青风铃草",
+      "species": "风铃草",
+      "color": "青色",
+      "grade": "C",
+      "area": "星海花种·禾夏H83区",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%A3%8E%E9%93%83%E8%8D%89/%E9%9D%92%E9%A3%8E%E9%93%83%E8%8D%89.png?v=1791864870000",
+      "art": "flowers/014.webp"
+    },
+    {
+      "id": 15,
+      "name": "黄风铃草",
+      "species": "风铃草",
+      "color": "黄色",
+      "grade": "C",
+      "area": "星海花种·禾夏H83区",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%A3%8E%E9%93%83%E8%8D%89/%E9%BB%84%E9%A3%8E%E9%93%83%E8%8D%89.png?v=1791864872000",
+      "art": "flowers/015.webp"
+    },
+    {
+      "id": 16,
+      "name": "浅粉风铃草",
+      "species": "风铃草",
+      "color": "粉色",
+      "grade": "B",
+      "area": "星海花种·禾夏H83区",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%A3%8E%E9%93%83%E8%8D%89/%E6%B5%85%E7%B2%89%E9%A3%8E%E9%93%83%E8%8D%89.png?v=1791864872000",
+      "art": "flowers/016.webp"
+    },
+    {
+      "id": 17,
+      "name": "淡蓝风铃草",
+      "species": "风铃草",
+      "color": "蓝色",
+      "grade": "B",
+      "area": "星海花种·禾夏H83区",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%A3%8E%E9%93%83%E8%8D%89/%E6%B7%A1%E8%93%9D%E9%A3%8E%E9%93%83%E8%8D%89.png?v=1791864872000",
+      "art": "flowers/017.webp"
+    },
+    {
+      "id": 18,
+      "name": "绯粉风铃草",
+      "species": "风铃草",
+      "color": "白色,粉色",
+      "grade": "A",
+      "area": "星海花种·禾夏H83区",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%A3%8E%E9%93%83%E8%8D%89/%E7%BB%AF%E7%B2%89%E9%A3%8E%E9%93%83%E8%8D%89.png?v=1791864872000",
+      "art": "flowers/018.webp"
+    },
+    {
+      "id": 19,
+      "name": "星漫风铃草",
+      "species": "风铃草",
+      "color": "白色,紫色",
+      "grade": "S",
+      "area": "星海花种·禾夏H83区",
+      "sort": 7,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%A3%8E%E9%93%83%E8%8D%89/%E6%98%9F%E6%BC%AB%E9%A3%8E%E9%93%83%E8%8D%89.png?v=1791864872000",
+      "art": "flowers/019.webp"
+    },
+    {
+      "id": 20,
+      "name": "白朱顶红",
+      "species": "朱顶红",
+      "color": "白色",
+      "grade": "C",
+      "area": "塔法",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%B1%E9%A1%B6%E7%BA%A2/%E7%99%BD%E6%9C%B1%E9%A1%B6%E7%BA%A2.png?v=1791788316000",
+      "art": "flowers/020.webp"
+    },
+    {
+      "id": 21,
+      "name": "红朱顶红",
+      "species": "朱顶红",
+      "color": "红色",
+      "grade": "C",
+      "area": "塔法",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%B1%E9%A1%B6%E7%BA%A2/%E7%BA%A2%E6%9C%B1%E9%A1%B6%E7%BA%A2.png?v=1791788202000",
+      "art": "flowers/021.webp"
+    },
+    {
+      "id": 22,
+      "name": "橘朱顶红",
+      "species": "朱顶红",
+      "color": "橙色",
+      "grade": "C",
+      "area": "塔法",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%B1%E9%A1%B6%E7%BA%A2/%E6%A9%98%E6%9C%B1%E9%A1%B6%E7%BA%A2.png?v=1791788064000",
+      "art": "flowers/022.webp"
+    },
+    {
+      "id": 23,
+      "name": "奶桃朱顶红",
+      "species": "朱顶红",
+      "color": "粉色",
+      "grade": "B",
+      "area": "塔法",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%B1%E9%A1%B6%E7%BA%A2/%E5%A5%B6%E6%A1%83%E6%9C%B1%E9%A1%B6%E7%BA%A2.png?v=1791788526000",
+      "art": "flowers/023.webp"
+    },
+    {
+      "id": 24,
+      "name": "雀黄朱顶红",
+      "species": "朱顶红",
+      "color": "黄色",
+      "grade": "B",
+      "area": "塔法",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%B1%E9%A1%B6%E7%BA%A2/%E9%9B%80%E9%BB%84%E6%9C%B1%E9%A1%B6%E7%BA%A2.png?v=1791788434000",
+      "art": "flowers/024.webp"
+    },
+    {
+      "id": 25,
+      "name": "青夏朱顶红",
+      "species": "朱顶红",
+      "color": "白色,绿色",
+      "grade": "A",
+      "area": "塔法",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%B1%E9%A1%B6%E7%BA%A2/%E9%9D%92%E5%A4%8F%E6%9C%B1%E9%A1%B6%E7%BA%A2.png?v=1791788852000",
+      "art": "flowers/025.webp"
+    },
+    {
+      "id": 26,
+      "name": "黄向日葵",
+      "species": "向日葵",
+      "color": "黄色",
+      "grade": "C",
+      "area": "塔法",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%90%91%E6%97%A5%E8%91%B5/%E9%BB%84%E5%90%91%E6%97%A5%E8%91%B5.png?v=1791789164000",
+      "art": "flowers/026.webp"
+    },
+    {
+      "id": 27,
+      "name": "红向日葵",
+      "species": "向日葵",
+      "color": "红色",
+      "grade": "C",
+      "area": "塔法",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%90%91%E6%97%A5%E8%91%B5/%E7%BA%A2%E5%90%91%E6%97%A5%E8%91%B5.png?v=1791789032000",
+      "art": "flowers/027.webp"
+    },
+    {
+      "id": 28,
+      "name": "绿向日葵",
+      "species": "向日葵",
+      "color": "绿色",
+      "grade": "C",
+      "area": "塔法",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%90%91%E6%97%A5%E8%91%B5/%E7%BB%BF%E5%90%91%E6%97%A5%E8%91%B5.png?v=1791789326000",
+      "art": "flowers/028.webp"
+    },
+    {
+      "id": 29,
+      "name": "炽橙向日葵",
+      "species": "向日葵",
+      "color": "橙色",
+      "grade": "B",
+      "area": "塔法",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%90%91%E6%97%A5%E8%91%B5/%E7%82%BD%E6%A9%99%E5%90%91%E6%97%A5%E8%91%B5.png?v=1791789550000",
+      "art": "flowers/029.webp"
+    },
+    {
+      "id": 30,
+      "name": "奶黄向日葵",
+      "species": "向日葵",
+      "color": "黄色",
+      "grade": "B",
+      "area": "塔法",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%90%91%E6%97%A5%E8%91%B5/%E5%A5%B6%E9%BB%84%E5%90%91%E6%97%A5%E8%91%B5.png?v=1791789588000",
+      "art": "flowers/030.webp"
+    },
+    {
+      "id": 31,
+      "name": "淡粉向日葵",
+      "species": "向日葵",
+      "color": "白色,粉色",
+      "grade": "A",
+      "area": "塔法",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%90%91%E6%97%A5%E8%91%B5/%E6%B7%A1%E7%B2%89%E5%90%91%E6%97%A5%E8%91%B5.png?v=1791789624000",
+      "art": "flowers/031.webp"
+    },
+    {
+      "id": 32,
+      "name": "白雏菊",
+      "species": "雏菊",
+      "color": "白色",
+      "grade": "C",
+      "area": "禾夏",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%9B%8F%E8%8F%8A/%E7%99%BD%E9%9B%8F%E8%8F%8A.png?v=1791786758000",
+      "art": "flowers/032.webp"
+    },
+    {
+      "id": 33,
+      "name": "黄雏菊",
+      "species": "雏菊",
+      "color": "黄色",
+      "grade": "C",
+      "area": "禾夏",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%9B%8F%E8%8F%8A/%E9%BB%84%E9%9B%8F%E8%8F%8A.png?v=1791786866000",
+      "art": "flowers/033.webp"
+    },
+    {
+      "id": 34,
+      "name": "青雏菊",
+      "species": "雏菊",
+      "color": "青色",
+      "grade": "C",
+      "area": "禾夏",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%9B%8F%E8%8F%8A/%E9%9D%92%E9%9B%8F%E8%8F%8A.png?v=1791786982000",
+      "art": "flowers/034.webp"
+    },
+    {
+      "id": 35,
+      "name": "香槟雏菊",
+      "species": "雏菊",
+      "color": "黄色",
+      "grade": "B",
+      "area": "禾夏",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%9B%8F%E8%8F%8A/%E9%A6%99%E6%A7%9F%E9%9B%8F%E8%8F%8A.png?v=1791787238000",
+      "art": "flowers/035.webp"
+    },
+    {
+      "id": 36,
+      "name": "青夏雏菊",
+      "species": "雏菊",
+      "color": "绿色",
+      "grade": "B",
+      "area": "禾夏",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%9B%8F%E8%8F%8A/%E9%9D%92%E5%A4%8F%E9%9B%8F%E8%8F%8A.png?v=1791787354000",
+      "art": "flowers/036.webp"
+    },
+    {
+      "id": 37,
+      "name": "堇紫雏菊",
+      "species": "雏菊",
+      "color": "蓝色,紫色",
+      "grade": "A",
+      "area": "禾夏",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E9%9B%8F%E8%8F%8A/%E5%A0%87%E7%B4%AB%E9%9B%8F%E8%8F%8A.png?v=1791787426000",
+      "art": "flowers/037.webp"
+    },
+    {
+      "id": 38,
+      "name": "蓝月季",
+      "species": "月季",
+      "color": "蓝色",
+      "grade": "C",
+      "area": "禾夏",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%88%E5%AD%A3/%E8%93%9D%E6%9C%88%E5%AD%A3.png?v=1791787652000",
+      "art": "flowers/038.webp"
+    },
+    {
+      "id": 39,
+      "name": "粉月季",
+      "species": "月季",
+      "color": "粉色",
+      "grade": "C",
+      "area": "禾夏",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%88%E5%AD%A3/%E7%B2%89%E6%9C%88%E5%AD%A3.png?v=1791787566000",
+      "art": "flowers/039.webp"
+    },
+    {
+      "id": 40,
+      "name": "青月季",
+      "species": "月季",
+      "color": "青色",
+      "grade": "C",
+      "area": "禾夏",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%88%E5%AD%A3/%E9%9D%92%E6%9C%88%E5%AD%A3.png?v=1791787742000",
+      "art": "flowers/040.webp"
+    },
+    {
+      "id": 41,
+      "name": "紫霞月季",
+      "species": "月季",
+      "color": "紫色",
+      "grade": "B",
+      "area": "禾夏",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%88%E5%AD%A3/%E7%B4%AB%E9%9C%9E%E6%9C%88%E5%AD%A3.png?v=1791787850000",
+      "art": "flowers/041.webp"
+    },
+    {
+      "id": 42,
+      "name": "奶黄月季",
+      "species": "月季",
+      "color": "黄色",
+      "grade": "B",
+      "area": "禾夏",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%88%E5%AD%A3/%E5%A5%B6%E9%BB%84%E6%9C%88%E5%AD%A3.png?v=1791864492000",
+      "art": "flowers/042.webp"
+    },
+    {
+      "id": 43,
+      "name": "黑绒月季",
+      "species": "月季",
+      "color": "黑色,红色",
+      "grade": "A",
+      "area": "禾夏",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E6%9C%88%E5%AD%A3/%E9%BB%91%E7%BB%92%E6%9C%88%E5%AD%A3.png?v=1791787926000",
+      "art": "flowers/043.webp"
+    },
+    {
+      "id": 44,
+      "name": "黄小丽花",
+      "species": "小丽花",
+      "color": "黄色",
+      "grade": "C",
+      "area": "星海花种·禾夏H83区",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B0%8F%E4%B8%BD%E8%8A%B1/%E9%BB%84%E5%B0%8F%E4%B8%BD%E8%8A%B1.png?v=1791864870000",
+      "art": "flowers/044.webp"
+    },
+    {
+      "id": 45,
+      "name": "青小丽花",
+      "species": "小丽花",
+      "color": "青色",
+      "grade": "C",
+      "area": "星海花种·禾夏H83区",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B0%8F%E4%B8%BD%E8%8A%B1/%E9%9D%92%E5%B0%8F%E4%B8%BD%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/045.webp"
+    },
+    {
+      "id": 46,
+      "name": "橙小丽花",
+      "species": "小丽花",
+      "color": "橙色",
+      "grade": "C",
+      "area": "星海花种·禾夏H83区",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B0%8F%E4%B8%BD%E8%8A%B1/%E6%A9%99%E5%B0%8F%E4%B8%BD%E8%8A%B1.png?v=1791864870000",
+      "art": "flowers/046.webp"
+    },
+    {
+      "id": 47,
+      "name": "奶黄小丽花",
+      "species": "小丽花",
+      "color": "黄色",
+      "grade": "B",
+      "area": "星海花种·禾夏H83区",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B0%8F%E4%B8%BD%E8%8A%B1/%E5%A5%B6%E9%BB%84%E5%B0%8F%E4%B8%BD%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/047.webp"
+    },
+    {
+      "id": 48,
+      "name": "淡粉小丽花",
+      "species": "小丽花",
+      "color": "粉色",
+      "grade": "B",
+      "area": "星海花种·禾夏H83区",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B0%8F%E4%B8%BD%E8%8A%B1/%E6%B7%A1%E7%B2%89%E5%B0%8F%E4%B8%BD%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/048.webp"
+    },
+    {
+      "id": 49,
+      "name": "奶桃小丽花",
+      "species": "小丽花",
+      "color": "白色,粉色",
+      "grade": "A",
+      "area": "星海花种·禾夏H83区",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B0%8F%E4%B8%BD%E8%8A%B1/%E5%A5%B6%E6%A1%83%E5%B0%8F%E4%B8%BD%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/049.webp"
+    },
+    {
+      "id": 50,
+      "name": "嫣紫小丽花",
+      "species": "小丽花",
+      "color": "红色,紫色",
+      "grade": "A",
+      "area": "星海花种·禾夏H83区",
+      "sort": 7,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%B0%8F%E4%B8%BD%E8%8A%B1/%E5%AB%A3%E7%B4%AB%E5%B0%8F%E4%B8%BD%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/050.webp"
+    },
+    {
+      "id": 51,
+      "name": "紫罗兰",
+      "species": "紫罗兰",
+      "color": "紫色",
+      "grade": "C",
+      "area": "星海花种·禾夏H83区",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864870000",
+      "art": "flowers/051.webp"
+    },
+    {
+      "id": 52,
+      "name": "粉紫罗兰",
+      "species": "紫罗兰",
+      "color": "粉色",
+      "grade": "C",
+      "area": "星海花种·禾夏H83区",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E7%B2%89%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864870000",
+      "art": "flowers/052.webp"
+    },
+    {
+      "id": 53,
+      "name": "青紫罗兰",
+      "species": "紫罗兰",
+      "color": "青色",
+      "grade": "C",
+      "area": "星海花种·禾夏H83区",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E9%9D%92%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+      "art": "flowers/053.webp"
+    },
+    {
+      "id": 54,
+      "name": "嫣红紫罗兰",
+      "species": "紫罗兰",
+      "color": "红色",
+      "grade": "B",
+      "area": "星海花种·禾夏H83区",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E5%AB%A3%E7%BA%A2%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+      "art": "flowers/054.webp"
+    },
+    {
+      "id": 55,
+      "name": "鹅黄紫罗兰",
+      "species": "紫罗兰",
+      "color": "黄色",
+      "grade": "B",
+      "area": "星海花种·禾夏H83区",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E9%B9%85%E9%BB%84%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+      "art": "flowers/055.webp"
+    },
+    {
+      "id": 56,
+      "name": "嫣夜紫罗兰",
+      "species": "紫罗兰",
+      "color": "蓝色,紫色",
+      "grade": "A",
+      "area": "星海花种·禾夏H83区",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E5%AB%A3%E5%A4%9C%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+      "art": "flowers/056.webp"
+    },
+    {
+      "id": 57,
+      "name": "黑绒紫罗兰",
+      "species": "紫罗兰",
+      "color": "白色,黑色",
+      "grade": "S",
+      "area": "星海花种·禾夏H83区",
+      "sort": 7,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E9%BB%91%E7%BB%92%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+      "art": "flowers/057.webp"
+    },
+    {
+      "id": 58,
+      "name": "星什紫罗兰",
+      "species": "紫罗兰",
+      "color": "白色,紫色",
+      "grade": "S",
+      "area": "星海花种·禾夏H83区",
+      "sort": 8,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E6%98%9F%E4%BB%80%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+      "art": "flowers/058.webp"
+    },
+    {
+      "id": 59,
+      "name": "红美人蕉",
+      "species": "美人蕉",
+      "color": "红色",
+      "grade": "C",
+      "area": "星海花种·塔法T31区",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%BE%8E%E4%BA%BA%E8%95%89/%E7%BA%A2%E7%BE%8E%E4%BA%BA%E8%95%89.png?v=1791864872000",
+      "art": "flowers/059.webp"
+    },
+    {
+      "id": 60,
+      "name": "橙美人蕉",
+      "species": "美人蕉",
+      "color": "橙色",
+      "grade": "C",
+      "area": "星海花种·塔法T31区",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%BE%8E%E4%BA%BA%E8%95%89/%E6%A9%99%E7%BE%8E%E4%BA%BA%E8%95%89.png?v=1791864872000",
+      "art": "flowers/060.webp"
+    },
+    {
+      "id": 61,
+      "name": "黄美人蕉",
+      "species": "美人蕉",
+      "color": "黄色",
+      "grade": "C",
+      "area": "星海花种·塔法T31区",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%BE%8E%E4%BA%BA%E8%95%89/%E9%BB%84%E7%BE%8E%E4%BA%BA%E8%95%89.png?v=1791864872000",
+      "art": "flowers/061.webp"
+    },
+    {
+      "id": 62,
+      "name": "奶桃美人蕉",
+      "species": "美人蕉",
+      "color": "粉色",
+      "grade": "B",
+      "area": "星海花种·塔法T31区",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%BE%8E%E4%BA%BA%E8%95%89/%E5%A5%B6%E6%A1%83%E7%BE%8E%E4%BA%BA%E8%95%89.png?v=1791864872000",
+      "art": "flowers/062.webp"
+    },
+    {
+      "id": 63,
+      "name": "炽金美人蕉",
+      "species": "美人蕉",
+      "color": "黄色",
+      "grade": "B",
+      "area": "星海花种·塔法T31区",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%BE%8E%E4%BA%BA%E8%95%89/%E7%82%BD%E9%87%91%E7%BE%8E%E4%BA%BA%E8%95%89.png?v=1791864872000",
+      "art": "flowers/063.webp"
+    },
+    {
+      "id": 64,
+      "name": "玉金美人蕉",
+      "species": "美人蕉",
+      "color": "白色,黄色",
+      "grade": "A",
+      "area": "星海花种·塔法T31区",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%BE%8E%E4%BA%BA%E8%95%89/%E7%8E%89%E9%87%91%E7%BE%8E%E4%BA%BA%E8%95%89.png?v=1791864872000",
+      "art": "flowers/064.webp"
+    },
+    {
+      "id": 65,
+      "name": "香槟美人蕉",
+      "species": "美人蕉",
+      "color": "白色,粉色",
+      "grade": "S",
+      "area": "星海花种·塔法T31区",
+      "sort": 7,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%BE%8E%E4%BA%BA%E8%95%89/%E9%A6%99%E6%A7%9F%E7%BE%8E%E4%BA%BA%E8%95%89.png?v=1791864872000",
+      "art": "flowers/065.webp"
+    },
+    {
+      "id": 66,
+      "name": "白大花马齿苋",
+      "species": "大花马齿苋",
+      "color": "白色",
+      "grade": "C",
+      "area": "星海花种·塔法T31区",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B/%E7%99%BD%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B.png?v=1791864872000",
+      "art": "flowers/066.webp"
+    },
+    {
+      "id": 67,
+      "name": "紫大花马齿苋",
+      "species": "大花马齿苋",
+      "color": "紫色",
+      "grade": "C",
+      "area": "星海花种·塔法T31区",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B/%E7%B4%AB%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B.png?v=1791864872000",
+      "art": "flowers/067.webp"
+    },
+    {
+      "id": 68,
+      "name": "黄大花马齿苋",
+      "species": "大花马齿苋",
+      "color": "黄色",
+      "grade": "C",
+      "area": "星海花种·塔法T31区",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B/%E9%BB%84%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B.png?v=1791864872000",
+      "art": "flowers/068.webp"
+    },
+    {
+      "id": 69,
+      "name": "嫣红大花马齿苋",
+      "species": "大花马齿苋",
+      "color": "红色",
+      "grade": "B",
+      "area": "星海花种·塔法T31区",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B/%E5%AB%A3%E7%BA%A2%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B.png?v=1791864872000",
+      "art": "flowers/069.webp"
+    },
+    {
+      "id": 70,
+      "name": "炽橙大花马齿苋",
+      "species": "大花马齿苋",
+      "color": "橙色",
+      "grade": "B",
+      "area": "星海花种·塔法T31区",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B/%E7%82%BD%E6%A9%99%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B.png?v=1791864872000",
+      "art": "flowers/070.webp"
+    },
+    {
+      "id": 71,
+      "name": "奶桃大花马齿苋",
+      "species": "大花马齿苋",
+      "color": "白色,粉色",
+      "grade": "A",
+      "area": "星海花种·塔法T31区",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B/%E5%A5%B6%E6%A1%83%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B.png?v=1791864872000",
+      "art": "flowers/071.webp"
+    },
+    {
+      "id": 72,
+      "name": "炽霞大花马齿苋",
+      "species": "大花马齿苋",
+      "color": "红色,黄色",
+      "grade": "S",
+      "area": "星海花种·塔法T31区",
+      "sort": 7,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B/%E7%82%BD%E9%9C%9E%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B.png?v=1791864872000",
+      "art": "flowers/072.webp"
+    },
+    {
+      "id": 73,
+      "name": "霞粉大花马齿苋",
+      "species": "大花马齿苋",
+      "color": "白色,粉色",
+      "grade": "S",
+      "area": "星海花种·塔法T31区",
+      "sort": 8,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B/%E9%9C%9E%E7%B2%89%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B.png?v=1791864872000",
+      "art": "flowers/073.webp"
+    },
+    {
+      "id": 74,
+      "name": "白百子莲",
+      "species": "百子莲",
+      "color": "白色",
+      "grade": "C",
+      "area": "星海花种·塔法T31区",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%AD%90%E8%8E%B2/%E7%99%BD%E7%99%BE%E5%AD%90%E8%8E%B2.png?v=1791864872000",
+      "art": "flowers/074.webp"
+    },
+    {
+      "id": 75,
+      "name": "紫百子莲",
+      "species": "百子莲",
+      "color": "紫色",
+      "grade": "C",
+      "area": "星海花种·塔法T31区",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%AD%90%E8%8E%B2/%E7%B4%AB%E7%99%BE%E5%AD%90%E8%8E%B2.png?v=1791864872000",
+      "art": "flowers/075.webp"
+    },
+    {
+      "id": 76,
+      "name": "蓝百子莲",
+      "species": "百子莲",
+      "color": "蓝色",
+      "grade": "C",
+      "area": "星海花种·塔法T31区",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%AD%90%E8%8E%B2/%E8%93%9D%E7%99%BE%E5%AD%90%E8%8E%B2.png?v=1791864872000",
+      "art": "flowers/076.webp"
+    },
+    {
+      "id": 77,
+      "name": "奶桃百子莲",
+      "species": "百子莲",
+      "color": "粉色",
+      "grade": "B",
+      "area": "星海花种·塔法T31区",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%AD%90%E8%8E%B2/%E5%A5%B6%E6%A1%83%E7%99%BE%E5%AD%90%E8%8E%B2.png?v=1791864872000",
+      "art": "flowers/077.webp"
+    },
+    {
+      "id": 78,
+      "name": "蓝白百子莲",
+      "species": "百子莲",
+      "color": "蓝色",
+      "grade": "B",
+      "area": "星海花种·塔法T31区",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%AD%90%E8%8E%B2/%E8%93%9D%E7%99%BD%E7%99%BE%E5%AD%90%E8%8E%B2.png?v=1791864872000",
+      "art": "flowers/078.webp"
+    },
+    {
+      "id": 79,
+      "name": "摇蓝百子莲",
+      "species": "百子莲",
+      "color": "白色,蓝色",
+      "grade": "A",
+      "area": "星海花种·塔法T31区",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%AD%90%E8%8E%B2/%E6%91%87%E8%93%9D%E7%99%BE%E5%AD%90%E8%8E%B2.png?v=1791864872000",
+      "art": "flowers/079.webp"
+    },
+    {
+      "id": 80,
+      "name": "黑绒百子莲",
+      "species": "百子莲",
+      "color": "黑色,紫色",
+      "grade": "A",
+      "area": "星海花种·塔法T31区",
+      "sort": 7,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E7%99%BE%E5%AD%90%E8%8E%B2/%E9%BB%91%E7%BB%92%E7%99%BE%E5%AD%90%E8%8E%B2.png?v=1791864872000",
+      "art": "flowers/080.webp"
+    },
+    {
+      "id": 81,
+      "name": "白冰凌花",
+      "species": "冰凌花",
+      "color": "白色",
+      "grade": "C",
+      "area": "星海花种·沐雪季·禾夏H84区",
+      "sort": 1,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%86%B0%E5%87%8C%E8%8A%B1/%E7%99%BD%E5%86%B0%E5%87%8C%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/081.webp"
+    },
+    {
+      "id": 82,
+      "name": "红冰凌花",
+      "species": "冰凌花",
+      "color": "红色",
+      "grade": "C",
+      "area": "星海花种·沐雪季·禾夏H84区",
+      "sort": 2,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%86%B0%E5%87%8C%E8%8A%B1/%E7%BA%A2%E5%86%B0%E5%87%8C%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/082.webp"
+    },
+    {
+      "id": 83,
+      "name": "橙冰凌花",
+      "species": "冰凌花",
+      "color": "橙色",
+      "grade": "C",
+      "area": "星海花种·沐雪季·禾夏H84区",
+      "sort": 3,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%86%B0%E5%87%8C%E8%8A%B1/%E6%A9%99%E5%86%B0%E5%87%8C%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/083.webp"
+    },
+    {
+      "id": 84,
+      "name": "奶桃冰凌花",
+      "species": "冰凌花",
+      "color": "粉色",
+      "grade": "B",
+      "area": "星海花种·沐雪季·禾夏H84区",
+      "sort": 4,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%86%B0%E5%87%8C%E8%8A%B1/%E5%A5%B6%E6%A1%83%E5%86%B0%E5%87%8C%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/084.webp"
+    },
+    {
+      "id": 85,
+      "name": "奶黄冰凌花",
+      "species": "冰凌花",
+      "color": "黄色",
+      "grade": "B",
+      "area": "星海花种·沐雪季·禾夏H84区",
+      "sort": 5,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%86%B0%E5%87%8C%E8%8A%B1/%E5%A5%B6%E9%BB%84%E5%86%B0%E5%87%8C%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/085.webp"
+    },
+    {
+      "id": 86,
+      "name": "浅蓝冰凌花",
+      "species": "冰凌花",
+      "color": "蓝色",
+      "grade": "A",
+      "area": "星海花种·沐雪季·禾夏H84区",
+      "sort": 6,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%86%B0%E5%87%8C%E8%8A%B1/%E6%B5%85%E8%93%9D%E5%86%B0%E5%87%8C%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/086.webp"
+    },
+    {
+      "id": 87,
+      "name": "寒霜冰凌花",
+      "species": "冰凌花",
+      "color": "白色,蓝色",
+      "grade": "S",
+      "area": "星海花种·沐雪季·禾夏H84区",
+      "sort": 7,
+      "imageSource": "https://bugu.nsun200512.cc/media/flowers/%E5%86%B0%E5%87%8C%E8%8A%B1/%E5%AF%92%E9%9C%9C%E5%86%B0%E5%87%8C%E8%8A%B1.png?v=1791864872000",
+      "art": "flowers/087.webp"
+    }
+  ],
+  "recipes": [
+    {
+      "id": 1,
+      "species": "百合",
+      "parent1": "黄百合",
+      "parent2": "白百合",
+      "result": "灿黄百合",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 2,
+      "species": "百合",
+      "parent1": "青百合",
+      "parent2": "青百合",
+      "result": "紫霞百合",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 3,
+      "species": "百合",
+      "parent1": "紫霞百合",
+      "parent2": "紫霞百合",
+      "result": "黑绒百合",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 4,
+      "species": "帝王花",
+      "parent1": "白帝王花",
+      "parent2": "紫帝王花",
+      "result": "奶桃帝王花",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 5,
+      "species": "帝王花",
+      "parent1": "红帝王花",
+      "parent2": "红帝王花",
+      "result": "瑰茶帝王花",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 6,
+      "species": "帝王花",
+      "parent1": "瑰茶帝王花",
+      "parent2": "瑰茶帝王花",
+      "result": "炽霞帝王花",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 7,
+      "species": "风铃草",
+      "parent1": "白风铃草",
+      "parent2": "白风铃草",
+      "result": "浅粉风铃草",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 8,
+      "species": "风铃草",
+      "parent1": "青风铃草",
+      "parent2": "黄风铃草",
+      "result": "淡蓝风铃草",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 9,
+      "species": "风铃草",
+      "parent1": "黄风铃草",
+      "parent2": "浅粉风铃草",
+      "result": "绯粉风铃草",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 10,
+      "species": "风铃草",
+      "parent1": "淡蓝风铃草",
+      "parent2": "绯粉风铃草",
+      "result": "星漫风铃草",
+      "grade": "S",
+      "sort": 4
+    },
+    {
+      "id": 11,
+      "species": "朱顶红",
+      "parent1": "白朱顶红",
+      "parent2": "红朱顶红",
+      "result": "奶桃朱顶红",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 12,
+      "species": "朱顶红",
+      "parent1": "橘朱顶红",
+      "parent2": "橘朱顶红",
+      "result": "雀黄朱顶红",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 13,
+      "species": "朱顶红",
+      "parent1": "雀黄朱顶红",
+      "parent2": "雀黄朱顶红",
+      "result": "青夏朱顶红",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 14,
+      "species": "向日葵",
+      "parent1": "黄向日葵",
+      "parent2": "红向日葵",
+      "result": "炽橙向日葵",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 15,
+      "species": "向日葵",
+      "parent1": "绿向日葵",
+      "parent2": "绿向日葵",
+      "result": "奶黄向日葵",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 16,
+      "species": "向日葵",
+      "parent1": "炽橙向日葵",
+      "parent2": "奶黄向日葵",
+      "result": "淡粉向日葵",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 17,
+      "species": "雏菊",
+      "parent1": "白雏菊",
+      "parent2": "黄雏菊",
+      "result": "香槟雏菊",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 18,
+      "species": "雏菊",
+      "parent1": "青雏菊",
+      "parent2": "青雏菊",
+      "result": "青夏雏菊",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 19,
+      "species": "雏菊",
+      "parent1": "香槟雏菊",
+      "parent2": "青夏雏菊",
+      "result": "堇紫雏菊",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 20,
+      "species": "月季",
+      "parent1": "蓝月季",
+      "parent2": "粉月季",
+      "result": "紫霞月季",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 21,
+      "species": "月季",
+      "parent1": "青月季",
+      "parent2": "青月季",
+      "result": "奶黄月季",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 22,
+      "species": "月季",
+      "parent1": "紫霞月季",
+      "parent2": "紫霞月季",
+      "result": "黑绒月季",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 24,
+      "species": "小丽花",
+      "parent1": "黄小丽花",
+      "parent2": "橙小丽花",
+      "result": "淡粉小丽花",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 23,
+      "species": "小丽花",
+      "parent1": "黄小丽花",
+      "parent2": "青小丽花",
+      "result": "奶黄小丽花",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 26,
+      "species": "小丽花",
+      "parent1": "淡粉小丽花",
+      "parent2": "淡粉小丽花",
+      "result": "嫣紫小丽花",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 25,
+      "species": "小丽花",
+      "parent1": "奶黄小丽花",
+      "parent2": "淡粉小丽花",
+      "result": "奶桃小丽花",
+      "grade": "A",
+      "sort": 4
+    },
+    {
+      "id": 27,
+      "species": "紫罗兰",
+      "parent1": "紫罗兰",
+      "parent2": "粉紫罗兰",
+      "result": "嫣红紫罗兰",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 28,
+      "species": "紫罗兰",
+      "parent1": "粉紫罗兰",
+      "parent2": "青紫罗兰",
+      "result": "鹅黄紫罗兰",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 29,
+      "species": "紫罗兰",
+      "parent1": "紫罗兰",
+      "parent2": "嫣红紫罗兰",
+      "result": "嫣夜紫罗兰",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 30,
+      "species": "紫罗兰",
+      "parent1": "嫣夜紫罗兰",
+      "parent2": "嫣夜紫罗兰",
+      "result": "黑绒紫罗兰",
+      "grade": "S",
+      "sort": 4
+    },
+    {
+      "id": 31,
+      "species": "紫罗兰",
+      "parent1": "嫣夜紫罗兰",
+      "parent2": "鹅黄紫罗兰",
+      "result": "星什紫罗兰",
+      "grade": "S",
+      "sort": 5
+    },
+    {
+      "id": 32,
+      "species": "美人蕉",
+      "parent1": "红美人蕉",
+      "parent2": "橙美人蕉",
+      "result": "奶桃美人蕉",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 33,
+      "species": "美人蕉",
+      "parent1": "黄美人蕉",
+      "parent2": "黄美人蕉",
+      "result": "炽金美人蕉",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 34,
+      "species": "美人蕉",
+      "parent1": "炽金美人蕉",
+      "parent2": "炽金美人蕉",
+      "result": "玉金美人蕉",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 48,
+      "species": "美人蕉",
+      "parent1": "玉金美人蕉",
+      "parent2": "奶桃美人蕉",
+      "result": "香槟美人蕉",
+      "grade": "S",
+      "sort": 4
+    },
+    {
+      "id": 35,
+      "species": "大花马齿苋",
+      "parent1": "白大花马齿苋",
+      "parent2": "紫大花马齿苋",
+      "result": "嫣红大花马齿苋",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 36,
+      "species": "大花马齿苋",
+      "parent1": "黄大花马齿苋",
+      "parent2": "紫大花马齿苋",
+      "result": "炽橙大花马齿苋",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 37,
+      "species": "大花马齿苋",
+      "parent1": "白大花马齿苋",
+      "parent2": "嫣红大花马齿苋",
+      "result": "奶桃大花马齿苋",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 38,
+      "species": "大花马齿苋",
+      "parent1": "黄大花马齿苋",
+      "parent2": "奶桃大花马齿苋",
+      "result": "炽霞大花马齿苋",
+      "grade": "S",
+      "sort": 4
+    },
+    {
+      "id": 39,
+      "species": "大花马齿苋",
+      "parent1": "奶桃大花马齿苋",
+      "parent2": "奶桃大花马齿苋",
+      "result": "霞粉大花马齿苋",
+      "grade": "S",
+      "sort": 5
+    },
+    {
+      "id": 40,
+      "species": "百子莲",
+      "parent1": "白百子莲",
+      "parent2": "紫百子莲",
+      "result": "奶桃百子莲",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 41,
+      "species": "百子莲",
+      "parent1": "白百子莲",
+      "parent2": "蓝百子莲",
+      "result": "蓝白百子莲",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 42,
+      "species": "百子莲",
+      "parent1": "白百子莲",
+      "parent2": "蓝白百子莲",
+      "result": "摇蓝百子莲",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 43,
+      "species": "百子莲",
+      "parent1": "紫百子莲",
+      "parent2": "奶桃百子莲",
+      "result": "黑绒百子莲",
+      "grade": "A",
+      "sort": 4
+    },
+    {
+      "id": 44,
+      "species": "冰凌花",
+      "parent1": "白冰凌花",
+      "parent2": "红冰凌花",
+      "result": "奶桃冰凌花",
+      "grade": "B",
+      "sort": 1
+    },
+    {
+      "id": 45,
+      "species": "冰凌花",
+      "parent1": "白冰凌花",
+      "parent2": "橙冰凌花",
+      "result": "奶黄冰凌花",
+      "grade": "B",
+      "sort": 2
+    },
+    {
+      "id": 46,
+      "species": "冰凌花",
+      "parent1": "白冰凌花",
+      "parent2": "奶黄冰凌花",
+      "result": "浅蓝冰凌花",
+      "grade": "A",
+      "sort": 3
+    },
+    {
+      "id": 47,
+      "species": "冰凌花",
+      "parent1": "白冰凌花",
+      "parent2": "浅蓝冰凌花",
+      "result": "寒霜冰凌花",
+      "grade": "S",
+      "sort": 4
+    }
+  ]
+}

@@ -17,6 +17,13 @@ from astrbot.api.star import Context, Star
 
 from .cards import render_card
 from .creature_filters import FILTER_HELP, apply_conditions
+from .flower_cards import (
+    ROUTES_PER_PAGE,
+    flower_detail_pages,
+    flower_route_section,
+    render_flower_card,
+)
+from .flowers import find_flowers
 from .recipe_cards import render_recipe_card
 
 ROOT = Path(__file__).resolve().parent
@@ -32,6 +39,9 @@ CATEGORIES = {
 }
 HELP = (
     "星布谷地图鉴手册\n"
+    "杏鲍菇攻略 鲜花　查看花种目录\n"
+    "杏鲍菇攻略 小丽花　查星海采集岛屿和培育图\n"
+    "杏鲍菇攻略 黑绒百合　查这个花色从哪两株开始培育\n"
     "杏鲍菇攻略 菜谱　查看菜肴列表\n"
     "杏鲍菇攻略 鲜果叻沙海鲜　查看食材用量和食用效果\n"
     "杏鲍菇攻略 菜谱 食材 小麦　按食材找菜\n"
@@ -63,6 +73,18 @@ class FieldGuide(Star):
                 for value in record[field] if field == "season" else [record[field]]:
                     self.conditions[value.replace(" ", "").upper()] = field
         self.recipes = json.loads((ROOT / "data/recipes.json").read_text("utf-8"))
+        catalogue = json.loads((ROOT / "data/flowers.json").read_text("utf-8"))
+        locations = json.loads((ROOT / "data/flower_locations.json").read_text("utf-8"))
+        species = {item["name"]: item for item in catalogue["species"]}
+        self.flowers = [
+            {
+                **species[name],
+                "locations": location["locations"],
+                "flowers": [f for f in catalogue["flowers"] if f["species"] == name],
+                "recipes": [r for r in catalogue["recipes"] if r["species"] == name],
+            }
+            for name, location in locations.items()
+        ]
         self.render_slots = asyncio.Semaphore(2)
         self.last_lists: OrderedDict[tuple[str, str], tuple[str, int, int]] = (
             OrderedDict()
@@ -92,7 +114,7 @@ class FieldGuide(Star):
             return
         if len(query) > 100:
             yield event.plain_result(
-                "请输入简短的生物名、菜名或分类，例如「杏鲍菇攻略 寄居蟹」。"
+                "请输入简短的生物名、菜名、花名或分类，例如「杏鲍菇攻略 小丽花」。"
             )
             return
         reader = (event.unified_msg_origin, event.get_sender_id())
@@ -100,7 +122,7 @@ class FieldGuide(Star):
             previous = self.last_lists.get(reader)
             if previous is None:
                 yield event.plain_result(
-                    "先发送「xbg攻略 生物」或「xbg攻略 菜谱」，再翻页。"
+                    "先发送「xbg攻略 鲜花」「xbg攻略 生物」或「xbg攻略 菜谱」，再翻页。"
                 )
                 return
             last_query, last_page, last_total = previous
@@ -116,6 +138,16 @@ class FieldGuide(Star):
         if page_match:
             page = int(page_match[1])
             query = query[: page_match.start()].strip()
+
+        try:
+            flower_match = find_flowers(query, self.flowers)
+        except ValueError as exc:
+            yield event.plain_result(str(exc))
+            return
+        if flower_match:
+            async for reply in self._flower_page(event, query, flower_match, page):
+                yield reply
+            return
 
         tokens = query.split()
         recipe_query = bool(tokens and tokens[0] in RECIPE_COMMANDS)
@@ -241,19 +273,126 @@ class FieldGuide(Star):
                 )
             yield event.plain_result("\n".join(lines))
             return
-        image = Image.fromBytes(png)
-        if detail:
-            yield event.chain_result([image])
+        async for reply in self._send_card(
+            event, png, None if detail else query or "生物", page, pages
+        ):
+            yield reply
+
+    async def _flower_page(
+        self,
+        event: AstrMessageEvent,
+        query: str,
+        flower_match: tuple[list[dict], str, str],
+        page: int,
+    ):
+        """Render a flower catalogue or a page of a cultivar's breeding chart.
+
+        Args:
+            event: Incoming guide event.
+            query: Original command without the guide prefix or page number.
+            flower_match: Matching species, title and optional cultivar name.
+            page: Requested one-based page.
+
+        Yields:
+            Guide page or an explanation for an invalid page number.
+        """
+        matches, title, cultivar = flower_match
+        detail = len(matches) == 1
+        pages = (
+            flower_detail_pages(matches[0], cultivar)
+            if detail
+            else (len(matches) + PER_PAGE - 1) // PER_PAGE
+        )
+        if not 1 <= page <= pages:
+            yield event.plain_result(
+                f"「{title}」共有 {pages} 页，请输入 1 到 {pages} 的页码。"
+            )
             return
-        list_query = query or "生物"
-        self.last_lists[reader] = (list_query, page, pages)
-        self.last_lists.move_to_end(reader)
-        if len(self.last_lists) > 512:
-            self.last_lists.popitem(last=False)
-        if pages < 2 or event.get_platform_name() not in {
-            "qq_official",
-            "qq_official_webhook",
-        }:
+        entries = (
+            matches if detail else matches[(page - 1) * PER_PAGE : page * PER_PAGE]
+        )
+        try:
+            async with self.render_slots:
+                card = await asyncio.to_thread(
+                    render_flower_card,
+                    entries,
+                    title,
+                    page,
+                    pages,
+                    detail,
+                    cultivar,
+                )
+        except (OSError, ValueError):
+            logger.exception("Failed to render the flower guide card")
+            lines = [f"{title} · 第 {page}/{pages} 页"]
+            for item in entries:
+                lines.append(f"{item['name']} · {item['origin']}")
+                if not detail:
+                    continue
+                if item["locations"]:
+                    lines.append("花种采集地点")
+                    for loc in item["locations"]:
+                        note = (
+                            f"（{loc['color']}{item['name']}）" if loc["color"] else ""
+                        )
+                        lines.append(f"{loc['region']} · {loc['island']}{note}")
+                else:
+                    lines.append("基础花色可在初始地区野外采集。")
+                section, routes = flower_route_section(item, cultivar)
+                if cultivar and not any(
+                    r["result"] == cultivar for r in item["recipes"]
+                ):
+                    lines.append(f"{cultivar}为基础花色。")
+                lines.append(section)
+                for route in routes[
+                    (page - 1) * ROUTES_PER_PAGE : page * ROUTES_PER_PAGE
+                ]:
+                    first, second = route["parent1"], route["parent2"]
+                    method = "自交" if first == second else "杂交"
+                    lines.append(f"{method}　{first} × {second} → {route['result']}")
+            card = "\n".join(lines)
+        async for reply in self._send_card(event, card, query, page, pages):
+            yield reply
+
+    async def _send_card(
+        self,
+        event: AstrMessageEvent,
+        png: bytes | str,
+        list_query: str | None,
+        page: int,
+        pages: int,
+    ):
+        """Deliver a guide page and retain its navigation context.
+
+        Args:
+            event: Incoming event to reply to.
+            png: Rendered PNG bytes or fallback text.
+            list_query: Command to use for navigation, or None for a standalone reply.
+            page: Current one-based page.
+            pages: Number of pages in the result.
+
+        Yields:
+            An AstrBot result when the official QQ API does not deliver the page directly.
+        """
+        if list_query is not None:
+            reader = (event.unified_msg_origin, event.get_sender_id())
+            self.last_lists[reader] = (list_query, page, pages)
+            self.last_lists.move_to_end(reader)
+            if len(self.last_lists) > 512:
+                self.last_lists.popitem(last=False)
+        if isinstance(png, str):
+            yield event.plain_result(png)
+            return
+        image = Image.fromBytes(png)
+        if (
+            list_query is None
+            or pages < 2
+            or event.get_platform_name()
+            not in {
+                "qq_official",
+                "qq_official_webhook",
+            }
+        ):
             yield event.chain_result([image])
             return
 

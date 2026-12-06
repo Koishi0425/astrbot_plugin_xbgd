@@ -1,0 +1,211 @@
+{
+  "月季": {
+    "group": "禾夏初始花种",
+    "locations": []
+  },
+  "雏菊": {
+    "group": "禾夏初始花种",
+    "locations": []
+  },
+  "百合": {
+    "group": "禾夏初始花种",
+    "locations": []
+  },
+  "朱顶红": {
+    "group": "塔法初始花种",
+    "locations": []
+  },
+  "向日葵": {
+    "group": "塔法初始花种",
+    "locations": []
+  },
+  "帝王花": {
+    "group": "塔法初始花种",
+    "locations": []
+  },
+  "小丽花": {
+    "group": "星海花",
+    "locations": [
+      {
+        "region": "禾夏星海",
+        "island": "转角湖心露屿",
+        "color": "青"
+      },
+      {
+        "region": "禾夏星海",
+        "island": "心海之屿",
+        "color": ""
+      },
+      {
+        "region": "禾夏星海",
+        "island": "海滨之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "流水湖心之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "桥栈迷踪之屿",
+        "color": ""
+      }
+    ]
+  },
+  "风铃草": {
+    "group": "星海花",
+    "locations": [
+      {
+        "region": "禾夏星海",
+        "island": "灰矿之屿",
+        "color": ""
+      },
+      {
+        "region": "禾夏星海",
+        "island": "识蒜之屿",
+        "color": ""
+      },
+      {
+        "region": "禾夏星海",
+        "island": "屏水小聚之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "游园之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "镜泊之屿",
+        "color": ""
+      }
+    ]
+  },
+  "紫罗兰": {
+    "group": "星海花",
+    "locations": [
+      {
+        "region": "禾夏星海",
+        "island": "篝话之屿",
+        "color": ""
+      },
+      {
+        "region": "禾夏星海",
+        "island": "滩岸小憩之屿",
+        "color": ""
+      },
+      {
+        "region": "禾夏星海",
+        "island": "迷途小屋之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "矿山之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "峡湾之屿",
+        "color": ""
+      }
+    ]
+  },
+  "大花马齿苋": {
+    "group": "星海花",
+    "locations": [
+      {
+        "region": "塔法星海",
+        "island": "望洋之屿",
+        "color": ""
+      },
+      {
+        "region": "塔法星海",
+        "island": "矿谷之屿",
+        "color": ""
+      },
+      {
+        "region": "塔法星海",
+        "island": "陶罐之屿",
+        "color": ""
+      }
+    ]
+  },
+  "美人蕉": {
+    "group": "星海花",
+    "locations": [
+      {
+        "region": "塔法星海",
+        "island": "仙人忘星之屿",
+        "color": ""
+      },
+      {
+        "region": "塔法星海",
+        "island": "流瀑之屿",
+        "color": ""
+      },
+      {
+        "region": "塔法星海",
+        "island": "夜市之屿",
+        "color": ""
+      }
+    ]
+  },
+  "百子莲": {
+    "group": "星海花",
+    "locations": [
+      {
+        "region": "塔法星海",
+        "island": "港岸之屿",
+        "color": ""
+      },
+      {
+        "region": "塔法星海",
+        "island": "灰崖蓝洞之屿",
+        "color": ""
+      },
+      {
+        "region": "塔法星海",
+        "island": "步梯向阳之屿",
+        "color": ""
+      }
+    ]
+  },
+  "冰凌花": {
+    "group": "星海花",
+    "locations": [
+      {
+        "region": "沐雪季星海",
+        "island": "莓果之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "风车小港之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "竹音流水之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "夜栀之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "夜泊之屿",
+        "color": ""
+      },
+      {
+        "region": "沐雪季星海",
+        "island": "夜影蜓风之屿",
+        "color": ""
+      }
+    ]
+  }
+}

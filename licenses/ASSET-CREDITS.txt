@@ -13,5 +13,8 @@ https://wiki.biligame.com/xbgd/烹饪
 https://xbgd.pid.im/cooking/
 https://www.taptap.cn/moment/878009348792518534
 
+assets/flowers/ 中的 87 张鲜花图标与配方来自下列鲜花攻略。原图链接逐张保存在 data/flowers.json 的 imageSource 字段。data/flower_locations.json 的岛屿与限定花色依据玩家提供的禾夏、塔法和沐雪季星海地图整理。
+https://bugu.nsun200512.cc/flowers
+
 assets/font.otf 为 Noto Sans SC Regular 2.004。© 2014–2021 Adobe。字体以 SIL Open Font License 1.1 随插件分发，完整许可见同目录 NotoSansSC-OFL.txt。上游字体为 NotoSansSC-Regular.otf，本包仅调整了文件名。
 https://github.com/notofonts/noto-cjk/tree/main/Sans/SubsetOTF/SC
