@@ -49,7 +49,7 @@
 
 默认按页获取立绘，缓存在 `data/plugin_data/astrbot_plugin_xbgd/neighbors/`。命中缓存后直接从本机读取。断网时仍可查询随插件安装的文字资料。
 
-可将独立立绘资源包解压到 `data/plugin_data/astrbot_plugin_xbgd/`，让机器人第一次查图就使用本地文件。Docker 部署请解压到容器内该数据目录对应的持久化卷。
+可将独立立绘资源包解压到 `data/plugin_data/astrbot_plugin_xbgd/`，让机器人第一次查图就使用本地文件。v1.6.1 的大图排版也支持旧缓存。如需提升已有立绘的清晰度，可将 `xbgd-neighbor-portraits-v2.zip` 解压覆盖到同一目录。Docker 部署请解压到容器内该数据目录对应的持久化卷。
 
 也可以将同一资源包解压到网站根目录，然后在 AstrBot 插件配置的 `neighbor_asset_base_url` 中填入对应的 HTTPS 目录，例如 `https://xbgd.glmg.moe/neighbors`。
 

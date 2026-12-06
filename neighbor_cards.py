@@ -3,7 +3,7 @@
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from .cards import ASSETS
 from .recipe_cards import _lines
@@ -13,6 +13,7 @@ INK = "#3F323A"
 MUTED = "#695A60"
 PLUM = "#75425F"
 WIDTH = 760
+HERO_HEIGHT = 544
 
 
 def render_neighbor_card(
@@ -45,32 +46,50 @@ def render_neighbor_card(
         raise ValueError("A neighbor guide needs at least one neighbor")
     fonts = {
         size: ImageFont.truetype(str(ASSETS / "font.otf"), size)
-        for size in (22, 24, 26, 34, 42)
+        for size in (22, 24, 26, 34, 42, 48)
     }
     first = entries[0]
     headings = [] if detail else _lines(title or "友邻手册", fonts[42], 570)
-    header_height = 87 if detail else 103 + len(headings) * 51
+    header_height = 132 if detail else 82 + len(headings) * 51
     if detail:
-        body = _detail_body(first, fonts)
-        portraits_to_draw = [(first, 39, header_height + 23, 216)]
+        artwork = _read_portrait((portraits or {}).get(first["name"]))
+        body = _detail_body(first, fonts, artwork)
     else:
-        body = Image.new("RGB", (WIDTH, 19 + len(entries) * 125), PAPER)
+        body = Image.new("RGB", (WIDTH, 16 + ((len(entries) + 1) // 2) * 314), PAPER)
         draw = ImageDraw.Draw(body)
-        portraits_to_draw = []
         for index, item in enumerate(entries):
-            y = 16 + index * 125
+            x = 23 + index % 2 * 365
+            y = 16 + index // 2 * 314
             draw.rounded_rectangle(
-                (23, y, 737, y + 112), 18, fill="#FFFDFA", outline="#E1D3CB", width=2
+                (x, y, x + 348, y + 301), 21, fill="#FFFDFA", outline="#E1D3CB", width=2
             )
-            portraits_to_draw.append((item, 39, header_height + y + 10, 92))
+            artwork = _read_portrait((portraits or {}).get(item["name"]))
+            if artwork is not None:
+                art = ImageOps.contain(artwork, (320, 202), Image.Resampling.LANCZOS)
+                body.paste(
+                    art,
+                    (x + (348 - art.width) // 2, y + 9 + (202 - art.height) // 2),
+                    art,
+                )
+            else:
+                draw.ellipse((x + 116, y + 52, x + 232, y + 168), fill="#EFE3EA")
+                draw.text(
+                    (x + 174, y + 110),
+                    item["name"][:1],
+                    font=fonts[48],
+                    fill=PLUM,
+                    anchor="mm",
+                )
             draw.text(
-                (153, y + 36), item["name"], font=fonts[34], fill=INK, anchor="lm"
+                (x + 15, y + 239), item["name"], font=fonts[34], fill=INK, anchor="lm"
             )
             summary = " · ".join(filter(None, (item["origin"], item["job"])))
-            draw.text((153, y + 80), summary, font=fonts[24], fill=MUTED, anchor="lm")
+            draw.text(
+                (x + 16, y + 278), summary, font=fonts[24], fill=MUTED, anchor="lm"
+            )
             if item["birthday"]:
                 draw.text(
-                    (710, y + 36),
+                    (x + 332, y + 239),
                     f"生日 {item['birthday']}",
                     font=fonts[22],
                     fill=PLUM,
@@ -87,9 +106,28 @@ def render_neighbor_card(
     draw.rectangle((47, 45, 52, 55), fill=PLUM)
     brand = "星布谷地图鉴手册  /  友邻" if detail else "星布谷地图鉴手册"
     draw.text((77, 43), brand, font=fonts[22], fill="#FFF2E0", anchor="lm")
+    if detail:
+        draw.text(
+            (33, 91),
+            first["name"],
+            font=fonts[48],
+            fill="#FFFCF5",
+            stroke_width=1,
+            anchor="lm",
+        )
+        meta = " · ".join(filter(None, (first["origin"], first["job"])))
+        draw.text((726, 49), meta, font=fonts[26], fill="#FFF2E0", anchor="rm")
+        if first["birthday"]:
+            draw.text(
+                (726, 93),
+                f"生日 {first['birthday']}",
+                font=fonts[24],
+                fill="#FFDFB3",
+                anchor="rm",
+            )
     for i, heading in enumerate(headings):
         draw.text(
-            (32, 103 + i * 51),
+            (32, 89 + i * 51),
             heading,
             font=fonts[42],
             fill="#FFFCF5",
@@ -98,35 +136,9 @@ def render_neighbor_card(
         )
     if pages > 1:
         draw.text(
-            (718, 100), f"{page} / {pages}", font=fonts[26], fill="#FFDFB3", anchor="rm"
+            (718, 89), f"{page} / {pages}", font=fonts[26], fill="#FFDFB3", anchor="rm"
         )
     draw.rectangle((0, header_height - 6, WIDTH, header_height - 1), fill="#E9B584")
-    for item, x, y, side in portraits_to_draw:
-        draw.rounded_rectangle((x, y, x + side, y + side), side // 4, fill="#EFE3EA")
-        path = (portraits or {}).get(item["name"])
-        if path:
-            try:
-                with Image.open(path) as source:
-                    art = source.convert("RGBA")
-                    bounds = art.getchannel("A").getbbox()
-                    if bounds:
-                        art = art.crop(bounds)
-                        art.thumbnail((side - 6, side - 6), Image.Resampling.LANCZOS)
-                        position = (
-                            x + (side - art.width) // 2,
-                            y + (side - art.height) // 2,
-                        )
-                        canvas.paste(art, position, art)
-                        continue
-            except (OSError, ValueError, Image.DecompressionBombError):
-                pass
-        draw.text(
-            (x + side // 2, y + side // 2),
-            item["name"][:1],
-            font=fonts[42],
-            fill=PLUM,
-            anchor="mm",
-        )
     hint = "xbg攻略 友邻" if detail else f"查看详情 · xbg攻略 友邻 {first['name']}"
     draw.text((34, canvas.height - 28), hint, font=fonts[22], fill=MUTED, anchor="lm")
     output = BytesIO()
@@ -134,15 +146,37 @@ def render_neighbor_card(
     return output.getvalue()
 
 
-def _detail_body(item: dict, fonts: dict) -> Image.Image:
+def _read_portrait(path: Path | None) -> Image.Image | None:
+    """Load the illustration at its visible bounds for proportional resizing.
+
+    Args:
+        path: Cached artwork on disk, when available.
+
+    Returns:
+        A cropped RGBA image, or None for missing or unreadable artwork.
+    """
+    if path:
+        try:
+            with Image.open(path) as source:
+                art = source.convert("RGBA")
+                bounds = art.getchannel("A").getbbox()
+                if bounds:
+                    return art.crop(bounds)
+        except (OSError, ValueError, Image.DecompressionBombError):
+            pass
+    return None
+
+
+def _detail_body(item: dict, fonts: dict, artwork: Image.Image | None) -> Image.Image:
     """Lay out variable-height gift preferences and affinity unlocks.
 
     Args:
         item: Neighbor profile from the local guide.
         fonts: Font instances indexed by pixel size.
+        artwork: Portrait cropped to its visible pixels.
 
     Returns:
-        Card body with space reserved for the portrait.
+        Illustrated card body with gift preferences and abilities.
     """
     sections = []
     for key, heading, accent, tint in (
@@ -151,49 +185,43 @@ def _detail_body(item: dict, fonts: dict) -> Image.Image:
         ("dislikes", "反感", "#715675", "#EFE9F0"),
     ):
         value = "、".join(item[key]) or "资料待补"
-        rows = [(line, False) for line in _lines(value, fonts[26], 641)]
+        rows = [(line, False) for line in _lines(value, fonts[26], 516)]
         sections.append((heading, rows, accent, tint))
     abilities = []
     for skill in item["abilities"]:
         abilities.extend(
             (line, False)
             for line in _lines(
-                f"亲密度 {skill['level']} 级 · {skill['name']}", fonts[26], 641
+                f"亲密度 {skill['level']} 级 · {skill['name']}", fonts[26], 516
             )
         )
         if skill["effect"]:
             abilities.extend(
-                (line, True) for line in _lines(skill["effect"], fonts[24], 627)
+                (line, True) for line in _lines(skill["effect"], fonts[24], 516)
             )
     sections.append(
         ("友邻能力", abilities or [("资料待补", False)], "#665329", "#F6EED9")
     )
-    y = 263
+    y = 18 if artwork is None else HERO_HEIGHT + 32
     body = Image.new(
         "RGB",
-        (WIDTH, y + sum(90 + 38 * len(rows) for _, rows, _, _ in sections)),
+        (WIDTH, y + sum(40 + 38 * len(rows) for _, rows, _, _ in sections)),
         PAPER,
     )
     draw = ImageDraw.Draw(body)
-    draw.text(
-        (287, 83), item["name"], font=fonts[42], fill=INK, stroke_width=1, anchor="lm"
-    )
-    meta = " · ".join(filter(None, (item["origin"], item["job"])))
-    draw.text((289, 145), meta, font=fonts[26], fill=MUTED, anchor="lm")
-    if item["birthday"]:
-        draw.text(
-            (289, 190),
-            f"生日 {item['birthday']}",
-            font=fonts[24],
-            fill=PLUM,
-            anchor="lm",
+    if artwork is not None:
+        art = ImageOps.contain(
+            artwork, (WIDTH - 56, HERO_HEIGHT), Image.Resampling.LANCZOS
+        )
+        body.paste(
+            art, ((WIDTH - art.width) // 2, 16 + (HERO_HEIGHT - art.height) // 2), art
         )
     for heading, rows, accent, tint in sections:
-        bottom = y + 76 + 38 * len(rows)
+        bottom = y + 26 + 38 * len(rows)
         draw.rounded_rectangle((23, y, 737, bottom), 19, fill=tint)
-        draw.rounded_rectangle((45, y + 20, 51, y + 45), 3, fill=accent)
+        draw.rounded_rectangle((44, y + 21, 50, y + 43), 3, fill=accent)
         draw.text(
-            (64, y + 32),
+            (62, y + 32),
             heading,
             font=fonts[26],
             fill=accent,
@@ -202,7 +230,7 @@ def _detail_body(item: dict, fonts: dict) -> Image.Image:
         )
         for i, (line, is_effect) in enumerate(rows):
             draw.text(
-                (62 if is_effect else 47, y + 78 + 38 * i),
+                (193, y + 32 + 38 * i),
                 line,
                 font=fonts[24 if is_effect else 26],
                 fill=MUTED if is_effect else INK,

@@ -13,7 +13,7 @@ from PIL import Image
 
 SOURCE = "https://bugu.nsun200512.cc/media/neighbors/portraits/"
 MAX_BYTES = 2 * 1024 * 1024
-MAX_SIDE = 512
+MAX_SIDE = 800
 _slots = asyncio.Semaphore(6)
 _locks: dict[Path, asyncio.Lock] = {}
 _retry_after: dict[tuple[Path, str], float] = {}
