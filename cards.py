@@ -101,7 +101,7 @@ def render_card(
             stroke_fill=color,
         )
 
-    label(89, 56, "星野手记  /  星布谷地", 20, "#E1EBCC")
+    label(89, 56, "星布谷地图鉴手册", 20, "#E1EBCC")
     heading = entries[0]["name"] if detail else title
     if len(heading) > 11:
         heading = heading[:10] + "…"

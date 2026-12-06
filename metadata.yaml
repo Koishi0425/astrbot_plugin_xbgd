@@ -1,7 +1,8 @@
 name: astrbot_plugin_xbgd
-display_name: 星野手记 · 杏鲍菇攻略
+display_name: 星布谷地图鉴手册
 desc: 在 QQ 查询星布谷地生物图鉴，以游戏图标和手记卡片展示收集条件。
-version: v1.1.0
-author: 星野手记
+version: v1.1.1
+author: glmg
+category: game
 repo: https://github.com/Koishi0425/astrbot_plugin_xbgd
 astrbot_version: ">=4.16,<5"
