@@ -1,14 +1,32 @@
-# astrbot-plugin-helloworld
+# 星野手记 · 杏鲍菇攻略
 
-AstrBot 插件模板 / A template plugin for AstrBot plugin feature
+在 QQ 群或私聊发送 `杏鲍菇攻略` 可以查看用法。插件离线查询《星布谷地》公测 1.0 的 269 种生物，用游戏图标生成列表或单物种详情卡。`星布谷地攻略`、`xbgd攻略` 和 `xbg攻略` 都是同一入口，英文别名大小写通用。
 
-> [!NOTE]
-> This repo is just a template of [AstrBot](https://github.com/AstrBotDevs/AstrBot) Plugin.
-> 
-> [AstrBot](https://github.com/AstrBotDevs/AstrBot) is an agentic assistant for both personal and group conversations. It can be deployed across dozens of mainstream instant messaging platforms, including QQ, Telegram, Feishu, DingTalk, Slack, LINE, Discord, Matrix, etc. In addition, it provides a reliable and extensible conversational AI infrastructure for individuals, developers, and teams. Whether you need a personal AI companion, an intelligent customer support agent, an automation assistant, or an enterprise knowledge base, AstrBot enables you to quickly build AI applications directly within your existing messaging workflows.
+| 发送 | 回复 |
+| --- | --- |
+| 杏鲍菇攻略 生物 | 全部 269 种图鉴，每页 6 种 |
+| 杏鲍菇攻略 钓鱼 2 | 水生生物第 2 页，也支持「鱼」「水生生物」 |
+| 杏鲍菇攻略 虫子 | 陆地生物，也支持「虫」「昆虫」「陆地生物」 |
+| 杏鲍菇攻略 海产 | 海岸生物，也支持「虾」「蟹」「海岸生物」 |
+| 杏鲍菇攻略 寄居蟹 | 单只生物的地区、栖息地、季节、时段、天气和稀有度 |
+| 杏鲍菇攻略 海岸生物 海葵 | 在海岸生物中搜索「海葵」，多个结果可加页码 |
 
-# Supports
+支持资料中的别名和部分名称搜索。QQ 官方适配器（含 Webhook）的群聊和私聊优先发送一条带图片和按钮的 Markdown 消息。底部显示「上一页」「当前页 / 总页数」「下一页」，首尾页只提供可翻的方向。按钮会提交对应分类、关键词和目标页码，点击旧消息也能翻到那条结果的相邻页。使用按钮需要 QQ 为机器人开通原生 Markdown 和自定义消息按钮权限，且客户端支持指令按钮。[QQ 消息按钮说明](https://bot.q.qq.com/wiki/develop/api-v2/server-inter/message/trans/msg-btn.html)
 
-- [AstrBot Repo](https://github.com/AstrBotDevs/AstrBot)
-- [AstrBot Plugin Development Docs (Chinese)](https://docs.astrbot.app/dev/star/plugin-new.html)
-- [AstrBot Plugin Development Docs (English)](https://docs.astrbot.app/en/dev/star/plugin-new.html)
+插件先将卡片上传为 QQ Markdown 图片素材。如果素材接口不可用，会尝试 AstrBot 已配置的公网文件服务。账号只能使用原生 Markdown 时，图片下方提供可点击的指令文字，点按后确认发送即可。
+
+OneBot 或看不到按钮时，发送 `xbg攻略 下页` 或 `xbg攻略 上页` 即可继续。同一群里每人独立记住最近的列表，重启插件后需先重新查询。也支持直接跳页，例如 `xbgd攻略 鱼 2` 或 `星布谷地攻略 鱼 第2页`。
+
+## 安装与启用
+
+在 AstrBot 插件管理中选择从 Git 仓库安装，填入 `https://github.com/Koishi0425/astrbot_plugin_xbgd`，安装完成后启用插件。
+
+在 AstrBot 管理面板的插件管理中从本地 ZIP 安装，并在当前会话使用的配置中启用插件。手动安装时，将插件目录放入 `data/plugins/astrbot_plugin_xbgd/`，确保 AstrBot 使用的 Python 环境已安装 requirements.txt 中的 Pillow，重新加载插件或重启 AstrBot。内置中文字体和图标支持离线出图。
+
+在能接收普通群消息的 QQ 适配器中可直接发送上面的指令。若 QQ 官方机器人只接收群内 @ 消息，请发送「@机器人 杏鲍菇攻略 寄居蟹」。也支持前置斜杠。
+
+## 更换模板和扩展攻略
+
+`assets/templates/` 包含列表和详情两张 PNG 底图。替换同名、同尺寸的图片可以改底色和装饰，生物名称、图标、条件及页码由 `cards.py` 填入。字体位于 `assets/font.otf`。资料与图标来源、字体许可证见 `licenses/`。
+
+后续可在「杏鲍菇攻略」入口下接入「菜谱」「友邻」等关键词，为各主题添加自己的数据文件和模板。目前这两个关键词会提示资料尚在整理。

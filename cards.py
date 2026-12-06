@@ -1,0 +1,162 @@
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+ASSETS = Path(__file__).resolve().parent / "assets"
+INK = "#254C42"
+MUTED = "#49685D"
+WHITE = "#FFFEF8"
+CATEGORIES = {"fish": "水生生物", "land": "陆地生物", "shore": "海岸生物"}
+RARITIES = {
+    "白色": ("#EEF1E9", "#515E54"),
+    "紫色": ("#F1E8F5", "#734D7D"),
+    "金色": ("#FAECC3", "#79551F"),
+}
+
+
+def _specimen(canvas: Image.Image, item: dict, box: tuple[int, int, int, int]) -> None:
+    """Center the transparent game icon in the specimen area.
+
+    Args:
+        canvas: Image receiving the icon.
+        item: Catalog entry with a relative art identifier.
+        box: Left, top, right, and bottom canvas coordinates.
+    """
+    left, top, right, bottom = box
+    with Image.open(ASSETS / (item["art"] + ".webp")) as source:
+        art = ImageOps.contain(
+            source.convert("RGBA"),
+            (right - left, bottom - top),
+            Image.Resampling.LANCZOS,
+        )
+        canvas.paste(
+            art,
+            ((left + right - art.width) // 2, (top + bottom - art.height) // 2),
+            art,
+        )
+
+
+def render_card(
+    entries: list[dict],
+    title: str,
+    page: int,
+    pages: int,
+    detail: bool,
+    font_path: str = "",
+) -> bytes:
+    """Draw an illustrated catalog page or the conditions for one species.
+
+    Args:
+        entries: The current page of catalog results, in display order.
+        title: Category or search term suitable for repeating the query.
+        page: One-based current page number.
+        pages: Total number of result pages.
+        detail: Whether to show all conditions for the first entry.
+        font_path: Optional custom font path with Chinese characters.
+
+    Returns:
+        Encoded PNG image bytes.
+
+    Raises:
+        ValueError: If the page has no entries.
+        OSError: If a bundled icon or the Chinese font cannot be loaded.
+    """
+    if not entries:
+        raise ValueError("A catalog card requires at least one entry")
+    face = ASSETS / "font.otf"
+    if font_path and Path(font_path).expanduser().is_file():
+        face = Path(font_path).expanduser()
+    fonts = {size: ImageFont.truetype(str(face), size) for size in (20, 23, 27, 32, 45)}
+    template_name = "detail.png" if detail else "catalog.png"
+    with Image.open(ASSETS / "templates" / template_name) as template:
+        canvas = template.convert("RGB")
+    if not detail and len(entries) < 6:
+        # Remove unused specimen slots, preserving the template's footer artwork.
+        footer_start = 170 + 130 * len(entries)
+        footer = canvas.crop((0, 950, canvas.width, canvas.height))
+        canvas = canvas.crop((0, 0, canvas.width, footer_start + footer.height))
+        canvas.paste(footer, (0, footer_start))
+    draw = ImageDraw.Draw(canvas)
+
+    def label(x, y, value, size=23, color=INK, *, bold=False, anchor="lm"):
+        """Draw an anchored label using a reusable font.
+
+        Args:
+            x: Anchor x coordinate.
+            y: Anchor y coordinate.
+            value: Display text.
+            size: Font size in pixels.
+            color: Text color.
+            bold: Whether to apply a one-pixel emphasis stroke.
+            anchor: Pillow text anchor.
+        """
+        draw.text(
+            (x, y),
+            value,
+            font=fonts[size],
+            fill=color,
+            anchor=anchor,
+            stroke_width=int(bold),
+            stroke_fill=color,
+        )
+
+    label(89, 56, "星野手记  /  星布谷地", 20, "#E1EBCC")
+    heading = entries[0]["name"] if detail else title
+    if len(heading) > 11:
+        heading = heading[:10] + "…"
+    label(42, 110, heading, 45, WHITE, bold=True)
+    badge = "出没条件" if detail else f"{page} / {pages}"
+    label(652, 106, badge, 23, anchor="mm")
+
+    if detail:
+        item = entries[0]
+        _specimen(canvas, item, (49, 198, 259, 395))
+        label(291, 237, CATEGORIES[item["type"]], 32, bold=True)
+        label(291, 294, item["group"], 27)
+        background, foreground = RARITIES[item["rarity"]]
+        draw.rounded_rectangle(
+            (290, 335, 392, 381), 22, fill=background, outline=foreground
+        )
+        label(341, 358, item["rarity"], 23, foreground, anchor="mm")
+        facts = [
+            item["region"],
+            item["habitat"],
+            "、".join(item["season"]),
+            item["time"],
+            item["weather"],
+        ]
+        for index, value in enumerate(facts):
+            label(223, 474 + 74 * index, value, 32)
+    else:
+        for index, item in enumerate(entries):
+            y = 170 + 130 * index
+            _specimen(canvas, item, (37, y + 13, 141, y + 106))
+            label(167, y + 34, item["name"], 32, bold=True)
+            region = item["region"] + " · " + item["habitat"]
+            label(168, y + 74, region, 23, MUTED)
+            conditions = "  /  ".join(
+                ("、".join(item["season"]), item["time"], item["weather"])
+            )
+            label(168, y + 102, conditions, 20, MUTED)
+            background, foreground = RARITIES[item["rarity"]]
+            draw.rounded_rectangle((644, y + 14, 721, y + 54), 20, fill=background)
+            label(682, y + 34, item["rarity"], 20, foreground, anchor="mm")
+        if pages > 1:
+            hint = "翻页：" + "　/　".join(
+                command
+                for show, command in (
+                    (page > 1, "xbg攻略 上页"),
+                    (page < pages, "xbg攻略 下页"),
+                )
+                if show
+            )
+        else:
+            hint = "查详情：杏鲍菇攻略 " + entries[0]["name"]
+        if draw.textlength(hint, font=fonts[23]) > 671:
+            hint = "查详情：杏鲍菇攻略 " + entries[0]["name"]
+        label(44, canvas.height - 44, hint, 23)
+
+    output = BytesIO()
+    canvas.save(output, format="PNG")
+    return output.getvalue()
