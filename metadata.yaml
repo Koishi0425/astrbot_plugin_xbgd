@@ -1,7 +1,7 @@
 name: astrbot_plugin_xbgd
 display_name: 星布谷地图鉴手册
 desc: 在 QQ 查友邻送礼与亲密度、生物、菜谱和鲜花，导入网页收集进度并查看当前推荐。
-version: v1.6.2
+version: v1.7.0
 author: glmg
 category: game
 repo: https://github.com/Koishi0425/astrbot_plugin_xbgd

@@ -5,10 +5,11 @@ import json
 import re
 import secrets
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from time import monotonic
 from urllib.parse import quote
 
 from astrbot.api import AstrBotConfig, logger
@@ -24,7 +25,8 @@ from .flower_cards import (
     flower_route_section,
     render_flower_card,
 )
-from .flowers import find_flowers
+from .flowers import FlowerNotFound, find_flowers
+from .name_search import suggest_names
 from .neighbor_assets import neighbor_gift_icon, neighbor_portrait
 from .neighbor_cards import render_neighbor_card
 from .progress import decode_progress, progress_key
@@ -48,6 +50,7 @@ CATEGORIES = {
 }
 HELP = (
     "星布谷地图鉴手册\n"
+    "名字打错时会提示相近条目，发送 xbg攻略 选1 打开第一项\n"
     "xbg攻略 友邻　查看友邻名册，可加星系名筛选\n"
     "xbg攻略 云果　查看送礼偏好与亲密度解锁能力\n"
     "xbg攻略 送礼 苹果　查哪些友邻对这份礼物有偏好\n"
@@ -177,6 +180,26 @@ class FieldGuide(Star):
             }
             for name, location in locations.items()
         ]
+        self.flower_names = [(s["name"], f"鲜花 {s['name']}") for s in self.flowers]
+        self.cultivar_names = [
+            (f["name"], f"花色 {f['name']}") for s in self.flowers for f in s["flowers"]
+        ]
+        self.neighbor_names = [(n["name"], f"友邻 {n['name']}") for n in self.neighbors]
+        self.catalog_names = (
+            [
+                (spelling, f"{section} {item['name']}")
+                for section, records in (("生物", self.records), ("菜谱", self.recipes))
+                for item in records
+                for spelling in (item["name"], *item.get("alias", "").split("、"))
+                if spelling
+            ]
+            + self.flower_names
+            + self.cultivar_names
+            + self.neighbor_names
+        )
+        self.pending_searches: OrderedDict[tuple[str, str], tuple[float, list[str]]] = (
+            OrderedDict()
+        )
         self.render_slots = asyncio.Semaphore(2)
         self.last_lists: OrderedDict[tuple[str, str], tuple[str, int, int]] = (
             OrderedDict()
@@ -199,6 +222,38 @@ class FieldGuide(Star):
         self.qq_callbacks.close()
         self.qq_books.clear()
         self.qq_clicks.clear()
+        self.pending_searches.clear()
+
+    def _search_feedback(
+        self,
+        event: AstrMessageEvent,
+        term: str,
+        candidates: Iterable[tuple[str, str]],
+        miss: str,
+    ) -> str:
+        """Offer commands the reader can open by number after a failed lookup.
+
+        Args:
+            event: Message identifying the current chat and reader.
+            term: Unmatched name without the search filters.
+            candidates: Searchable spellings and their executable guide commands.
+            miss: Existing guidance when the catalogue has no plausible match.
+
+        Returns:
+            The numbered suggestions or the original guidance.
+        """
+        choices = suggest_names(term, candidates)
+        if not choices:
+            return miss
+        reader = (event.unified_msg_origin, event.get_sender_id())
+        self.pending_searches[reader] = (monotonic() + 300, choices)
+        self.pending_searches.move_to_end(reader)
+        if len(self.pending_searches) > 512:
+            self.pending_searches.popitem(last=False)
+        lines = [f"没找到「{term}」。你想查的是哪一项？"]
+        lines.extend(f"{i}. xbg攻略 {command}" for i, command in enumerate(choices, 1))
+        lines.append("5 分钟内发送「xbg攻略 选1」即可打开第一项。")
+        return "\n".join(lines)
 
     async def _collection(self, platform_id: str, sender: str) -> frozenset[str] | None:
         """Read the latest snapshot for a message sender or button clicker.
@@ -224,6 +279,22 @@ class FieldGuide(Star):
             An illustrated result or a short usage message.
         """
         query = PREFIX.sub("", event.get_message_str().strip(), count=1).strip()
+        reader = (event.unified_msg_origin, event.get_sender_id())
+        selection = re.fullmatch(r"选(?:择)?\s*([0-9]{1,3})", query)
+        if selection:
+            pending = self.pending_searches.get(reader)
+            if pending is None or monotonic() >= pending[0]:
+                self.pending_searches.pop(reader, None)
+                yield event.plain_result(
+                    "当前没有可选的搜索结果，请重新发送要查的名字。"
+                )
+                return
+            index = int(selection[1])
+            if not 1 <= index <= len(pending[1]):
+                yield event.plain_result(f"请输入 1 到 {len(pending[1])} 的候选编号。")
+                return
+            query = pending[1][index - 1]
+        self.pending_searches.pop(reader, None)
         if query in {"", "帮助", "菜单", "help"}:
             yield event.plain_result(HELP)
             return
@@ -280,7 +351,6 @@ class FieldGuide(Star):
                 "请输入简短的生物名、菜名、花名、友邻名或分类，例如「杏鲍菇攻略 云果」。"
             )
             return
-        reader = (event.unified_msg_origin, event.get_sender_id())
         if query in {"上一页", "下一页", "上页", "下页"}:
             previous = self.last_lists.get(reader)
             if previous is None:
@@ -317,6 +387,16 @@ class FieldGuide(Star):
 
         try:
             flower_match = find_flowers(query, self.flowers)
+        except FlowerNotFound as exc:
+            options = (
+                self.cultivar_names
+                if exc.cultivar_only
+                else self.flower_names + self.cultivar_names
+            )
+            yield event.plain_result(
+                self._search_feedback(event, exc.term, options, str(exc))
+            )
+            return
         except ValueError as exc:
             yield event.plain_result(str(exc))
             return
@@ -347,6 +427,7 @@ class FieldGuide(Star):
                 )
                 return
         scope = ""
+        scoped_creatures = False
         while tokens and not recipe_query and not scope:
             category = next(
                 (
@@ -358,6 +439,7 @@ class FieldGuide(Star):
             )
             if not category:
                 break
+            scoped_creatures = True
             title, scope = category
             tokens.pop(0)
         if scope:
@@ -423,6 +505,7 @@ class FieldGuide(Star):
         term = " ".join(tokens)
         detail = not recommend and bool(conditions) and len(matches) == 1
         if term:
+            scoped_records = matches
             if ingredient_query:
                 matches = [
                     r
@@ -444,8 +527,33 @@ class FieldGuide(Star):
                     or (recipe_query and term == r.get("utensil"))
                 ]
             if not matches:
-                yield event.plain_result(
+                miss = (
                     f"在{title}中没找到「{term}」。发送「xbg攻略 帮助」可以查看用法。"
+                )
+                if ingredient_query:
+                    names = {
+                        label
+                        for r in scoped_records
+                        for label in r.get("ingredientOptions", ())
+                    }
+                    names.update(
+                        slot.split("×", 1)[0].strip()
+                        for r in scoped_records
+                        for slot in r["ingredients"]
+                    )
+                    candidates = [(n, f"菜谱 食材 {n}") for n in sorted(names) if n]
+                elif recipe_query or scoped_creatures or conditions:
+                    candidates = [
+                        (spelling, f"{title} {r['name']}")
+                        for r in scoped_records
+                        for spelling in (r["name"], *r.get("alias", "").split("、"))
+                        if spelling
+                    ]
+                else:
+                    candidates = self.catalog_names
+                    miss = f"图鉴中没找到「{term}」。可以缩短名称，或发送「xbg攻略 帮助」查看分类。"
+                yield event.plain_result(
+                    self._search_feedback(event, term, candidates, miss)
                 )
                 return
             detail = len(matches) == 1
@@ -590,11 +698,20 @@ class FieldGuide(Star):
                 names = [n["name"] for n in self.neighbors if gift in n[key]]
                 if names:
                     lines.append(label + "　" + "、".join(names))
-            yield event.plain_result(
-                f"送礼偏好 · {gift}\n" + "\n".join(lines)
-                if lines
-                else f"已收录的友邻偏好中没有「{gift}」，可以查具体友邻的完整喜好。"
-            )
+            if lines:
+                yield event.plain_result(f"送礼偏好 · {gift}\n" + "\n".join(lines))
+            else:
+                names = sorted(
+                    {v for n in self.neighbors for _, key in tiers for v in n[key]}
+                )
+                yield event.plain_result(
+                    self._search_feedback(
+                        event,
+                        gift,
+                        ((n, f"送礼 {n}") for n in names),
+                        f"已收录的友邻偏好中没有「{gift}」，可以查具体友邻的完整喜好。",
+                    )
+                )
             return
         matches = [
             n
@@ -603,7 +720,12 @@ class FieldGuide(Star):
         ]
         if not matches:
             yield event.plain_result(
-                f"友邻名册中没找到「{term}」。发送「xbg攻略 友邻」查看名单。"
+                self._search_feedback(
+                    event,
+                    term,
+                    self.neighbor_names,
+                    f"友邻名册中没找到「{term}」。发送「xbg攻略 友邻」查看名单。",
+                )
             )
             return
         detail = len(matches) == 1

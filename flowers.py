@@ -1,6 +1,23 @@
 """Resolve flower guide queries against the offline catalogue."""
 
 
+class FlowerNotFound(ValueError):
+    """An explicit flower lookup found no matching species or cultivar."""
+
+    def __init__(self, term: str, cultivar_only: bool):
+        """Keep the search scope for spelling suggestions.
+
+        Args:
+            term: Flower name entered by the reader.
+            cultivar_only: Whether only named flower colors were requested.
+        """
+        super().__init__(
+            f"鲜花图鉴中没找到「{term}」。发送「xbg攻略 鲜花」可浏览全部花种。"
+        )
+        self.term = term
+        self.cultivar_only = cultivar_only
+
+
 def find_flowers(query: str, species: list[dict]) -> tuple[list[dict], str, str] | None:
     """Find a catalogue, a species, or one named cultivar.
 
@@ -64,6 +81,4 @@ def find_flowers(query: str, species: list[dict]) -> tuple[list[dict], str, str]
         raise ValueError(
             f"找到多个花色：{names}。请发送「xbg攻略 花色 完整花名」选一个。"
         )
-    raise ValueError(
-        f"鲜花图鉴中没找到「{term}」。发送「xbg攻略 鲜花」可浏览全部花种。"
-    )
+    raise FlowerNotFound(term, cultivar_only)
