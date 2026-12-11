@@ -3,6 +3,12 @@
 data/creatures.json 收录公测 1.0 的 269 种生物。季节、地区、时段、天气、稀有度和栖息地取自米游社 LuckyPant 的公测图鉴；每项记录的 source 和 extraSources 保留原帖、分类表及相应资料链接。
 https://www.miyoushe.com/planet/article/80014669
 
+2026 年 12 月 11 日补录沐雪季 48 种生物。新增生物及游戏图标逐条附 BWIKI 来源；星屿分布参考 GamesDB 禾夏 H84 地图与布谷工具箱星海攻略。原 269 种与新增条目合计 317 种。
+https://www.taptap.cn/moment/879435483883507590
+https://wiki.biligame.com/xbgd/生物筛选
+https://gamesdb.gg/petit-planet/zh/islets
+https://bugu.nsun200512.cc/api/starsea
+
 assets/game/ 中的游戏图标分别来自星布谷地攻略百科与星布谷地 BWIKI。每项记录的 artSource 保存来源页和原图地址。游戏名称、美术及攻略原作的权利归各自权利人；以上为出处说明，素材的再利用须遵循各权利人的使用规定。
 https://xbgd.pid.im/creatures/
 https://wiki.biligame.com/xbgd/

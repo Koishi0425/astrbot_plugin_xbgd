@@ -5,6 +5,7 @@ from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from .cards import ASSETS
+from .flowers import SNOW_FLOWER_REGION
 from .recipe_cards import _lines
 
 WIDTH = 760
@@ -127,13 +128,20 @@ def _detail_body(item: dict, color: str, page: int, fonts: dict) -> Image.Image:
         if origin == "星海花"
         else f"在{origin.removesuffix('初始花种')}野外采集基础花色"
     )
+    if item.get("season"):
+        acquisition = f"在{item['locations'][0]['region']}探索星屿，采集基础花株"
     acquisition += "，再按下图培育。" if color and not is_base else "。"
+    if item.get("harvestNote"):
+        acquisition += item["harvestNote"]
 
     by_region = {}
     for site in item["locations"]:
         island = site["island"]
         if site["color"]:
-            island += f"（{site['color']}{item['name']}）"
+            wild_color = site["color"] + item["name"]
+            if is_base and color != wild_color:
+                continue
+            island += f"（{wild_color}）"
         by_region.setdefault(site["region"], []).append(island)
     # Wrap at island boundaries, keeping the qualified island name together.
     location_rows = []
@@ -184,7 +192,9 @@ def _detail_body(item: dict, color: str, page: int, fonts: dict) -> Image.Image:
         draw.text((46, y + 28), "花种采集地点", font=fonts[23], fill=GREEN, anchor="lm")
         y += 60
         for region, lines in location_rows:
-            draw.text((46, y), region, font=fonts[22], fill=GREEN, anchor="lm")
+            draw.text(
+                (46, y), region.split("·")[-1], font=fonts[22], fill=GREEN, anchor="lm"
+            )
             for text in lines:
                 draw.text((191, y), text, font=fonts[24], fill=INK, anchor="lm")
                 y += 34
@@ -275,10 +285,11 @@ def render_flower_card(
             if hero is None:
                 raise ValueError("Unknown cultivar for the selected species")
         heading = color or item["name"]
+        origin = f"{item['season']}限定" if item.get("season") else item["origin"]
         subtitle = (
-            f"{item['origin']}  ·  {hero['color'].replace(',', '、')}  ·  {hero['grade']} 级"
+            f"{origin}  ·  {hero['color'].replace(',', '、')}  ·  {hero['grade']} 级"
             if color
-            else f"{item['origin']}  ·  {len(item['flowers'])} 种花色"
+            else f"{origin}  ·  {len(item['flowers'])} 种花色"
         )
         body = _detail_body(item, color, page, fonts)
     else:
@@ -301,9 +312,20 @@ def render_flower_card(
                 anchor="lm",
                 stroke_width=1,
             )
+            origin = (
+                f"{species['season']}限定"
+                if species.get("season")
+                else species["origin"]
+            )
+            caption = f"{origin}  ·  {len(cultivars)} 种花色"
+            if title == SNOW_FLOWER_REGION:
+                island_count = sum(
+                    site["region"] == title for site in species["locations"]
+                )
+                caption = f"{origin}  ·  {island_count} 座采集岛"
             draw.text(
                 (145, y + 72),
-                f"{species['origin']}  ·  {len(cultivars)} 种花色",
+                caption,
                 font=fonts[22],
                 fill=MUTED,
                 anchor="lm",

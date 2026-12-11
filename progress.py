@@ -11,13 +11,18 @@ from pathlib import Path
 V1_IDS = tuple(
     json.loads((Path(__file__).parent / "data" / "progress-v1.json").read_text("utf-8"))
 )
+V2_IDS = V1_IDS + tuple(
+    json.loads(
+        (Path(__file__).parent / "data/progress-v2-additions.json").read_text("utf-8")
+    )
+)
 
 
 def decode_progress(code: str) -> frozenset[str]:
-    """Validate a version-one snapshot and return the collected catalogue IDs.
+    """Validate a supported website snapshot and return its collected catalogue IDs.
 
     Args:
-        code: The XBG1-prefixed code copied from the website.
+        code: The versioned code copied from the website.
 
     Returns:
         Collected creature IDs, including an empty set for an empty snapshot.
@@ -25,23 +30,25 @@ def decode_progress(code: str) -> frozenset[str]:
     Raises:
         ValueError: If the version, encoding, checksum or reserved bits are invalid.
     """
-    code = code.strip()
-    if not code.startswith("XBG1-"):
+    version, _, body = code.strip().partition("-")
+    ids = {"XBG1": V1_IDS, "XBG2": V2_IDS}.get(version)
+    if ids is None:
         raise ValueError("暂不支持这个口令版本，请从网页的收集进度处重新导出。")
-    body = code[5:]
-    if not re.fullmatch(r"[A-Za-z0-9_-]{51}", body):
+    bitmap_bytes = (len(ids) + 7) // 8
+    encoded_length = ((bitmap_bytes + 4) * 8 + 5) // 6
+    if len(body) != encoded_length or not re.fullmatch(r"[A-Za-z0-9_-]+", body):
         raise ValueError("口令格式不完整，请复制网页导出的整条指令。")
-    raw = base64.urlsafe_b64decode(body + "=")
+    raw = base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))
     bitmap, checksum = raw[:-4], raw[-4:]
     if (
         base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=") != body
-        or bitmap[-1] & 0b11100000
+        or (len(ids) % 8 and bitmap[-1] >> (len(ids) % 8))
         or checksum != zlib.crc32(bitmap).to_bytes(4, "big")
     ):
         raise ValueError("收集口令校验失败，请重新复制网页上的口令。")
     return frozenset(
         creature_id
-        for index, creature_id in enumerate(V1_IDS)
+        for index, creature_id in enumerate(ids)
         if bitmap[index // 8] & (1 << (index % 8))
     )
 

@@ -95,6 +95,8 @@ def _detail(header: Image.Image, item: dict, fonts: dict) -> Image.Image:
             ("难度", "difficulty"),
             ("厨具", "utensil"),
             ("风味", "flavor"),
+            ("归属", "seasonGroup"),
+            ("获取", "unlock"),
         )
         if item.get(field)
     ]

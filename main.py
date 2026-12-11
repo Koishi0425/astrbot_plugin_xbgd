@@ -37,10 +37,12 @@ from .recipe_cards import render_recipe_card
 ROOT = Path(__file__).resolve().parent
 PREFIX = re.compile(r"^/?(?:杏鲍菇攻略|星布谷地攻略|xbgd?攻略)(?=\s|$)", re.IGNORECASE)
 GUIDE_OR_CODE = re.compile(
-    PREFIX.pattern + r"|^/?XBG1-[A-Za-z0-9_-]{51}$", re.IGNORECASE
+    PREFIX.pattern + r"|^/?(?:XBG1-[A-Za-z0-9_-]{51}|XBG2-[A-Za-z0-9_-]{59})$",
+    re.IGNORECASE,
 )
 PAGE = re.compile(r"(?:^|\s)(?:第\s*)?([+-]?[0-9]+)\s*页?$")
 PER_PAGE = 6
+RECOMMEND_COMMANDS = {"当前推荐", "收集推荐", "推荐"}
 RECIPE_COMMANDS = {"菜肴", "菜谱", "食谱", "料理"}
 CATEGORIES = {
     "全部生物": ("", "生物 全部 全部生物 图鉴 筛选"),
@@ -50,6 +52,7 @@ CATEGORIES = {
 }
 HELP = (
     "星布谷地图鉴手册\n"
+    "xbg攻略 沐雪季　查看禾夏 H84 区的生物、采花地点与相关菜谱\n"
     "名字打错时会提示相近条目，发送 xbg攻略 选1 打开第一项\n"
     "xbg攻略 友邻　查看友邻名册，可加星系名筛选\n"
     "xbg攻略 云果　查看送礼偏好与亲密度解锁能力\n"
@@ -63,11 +66,11 @@ HELP = (
     "杏鲍菇攻略 菜谱　查看菜肴列表\n"
     "杏鲍菇攻略 鲜果叻沙海鲜　查看食材用量和食用效果\n"
     "杏鲍菇攻略 菜谱 食材 小麦　按食材找菜\n"
-    "杏鲍菇攻略 生物　查看全部 269 种\n"
+    "杏鲍菇攻略 生物　查看全部 {total} 种\n"
     "杏鲍菇攻略 筛选　查看生物筛选条件\n"
-    "杏鲍菇攻略 钓鱼　查看水生生物（115 种）\n"
-    "杏鲍菇攻略 虫子　查看陆地生物（84 种）\n"
-    "杏鲍菇攻略 海产　查看海岸生物（70 种）\n"
+    "杏鲍菇攻略 钓鱼　查看水生生物（{fish} 种）\n"
+    "杏鲍菇攻略 虫子　查看陆地生物（{land} 种）\n"
+    "杏鲍菇攻略 海产　查看海岸生物（{shore} 种）\n"
     "杏鲍菇攻略 虹鳟　查看这只生物的收集条件\n"
     "杏鲍菇攻略 海产 2　查看第二页\n"
     "xbg攻略 上页 / xbg攻略 下页　翻动你刚查看的列表"
@@ -155,8 +158,15 @@ class FieldGuide(Star):
         """
         super().__init__(context)
         self.records = json.loads((ROOT / "data/creatures.json").read_text("utf-8"))
-        self.conditions = {"秋": "season", "晴天": "weather"}
+        self.conditions = {
+            "秋": "season",
+            "晴天": "weather",
+            "沐雪季": "event",
+            "常驻": "event",
+        }
         for record in self.records:
+            for island in record.get("islands", []):
+                self.conditions[island] = "islands"
             for field in ("region", "habitat", "season", "time", "weather", "rarity"):
                 for value in record[field] if field == "season" else [record[field]]:
                     self.conditions[value.replace(" ", "").upper()] = field
@@ -296,13 +306,21 @@ class FieldGuide(Star):
             query = pending[1][index - 1]
         self.pending_searches.pop(reader, None)
         if query in {"", "帮助", "菜单", "help"}:
-            yield event.plain_result(HELP)
+            yield event.plain_result(
+                HELP.format(
+                    total=len(self.records),
+                    **{
+                        kind: sum(r["type"] == kind for r in self.records)
+                        for kind in ("fish", "land", "shore")
+                    },
+                )
+            )
             return
         if query in {"筛选", "生物筛选", "生物 筛选", "筛选帮助"}:
             yield event.plain_result(FILTER_HELP)
             return
         command, *arguments = query.split(maxsplit=1)
-        is_code = query.removeprefix("/").startswith("XBG1-")
+        is_code = query.removeprefix("/").startswith(("XBG1-", "XBG2-"))
         if command in {"导入进度", "同步进度", "我的进度", "收集进度"} or is_code:
             importing = is_code or command in {"导入进度", "同步进度"}
             if importing and not (is_code or arguments):
@@ -374,6 +392,24 @@ class FieldGuide(Star):
 
         words = query.split(maxsplit=1)
         topic = words[0] if words else ""
+        if topic == "沐雪季":
+            if len(words) == 1:
+                yield event.plain_result(
+                    "沐雪季 · 禾夏 H84 区\n"
+                    "xbg攻略 生物 沐雪季　查 48 种生物（水生 24、陆地 12、海岸 12），可加星屿名\n"
+                    "xbg攻略 鲜花 沐雪季　查各岛可采的花和花色，再发花名查培育图\n"
+                    "xbg攻略 菜谱 沐雪季　查暖冬沐雪套组和三位友邻的料理\n"
+                    "xbg攻略 友邻 沐雪季　查鹤玉、绵朵莉和热贝尔的送礼偏好\n"
+                    "xbg攻略 当前推荐 鱼 沐雪季　按你的进度找可补收的鱼"
+                )
+                return
+            section, *extra = words[1].split()
+            if section in RECOMMEND_COMMANDS:
+                query = " ".join([section, *extra, "沐雪季"])
+            else:
+                query = " ".join([section, "沐雪季", *extra])
+            words = query.split(maxsplit=1)
+            topic = section
         if topic in {"友邻", "友邻攻略", "友邻图鉴", "亲密度", "友邻亲密度", "送礼"}:
             term = words[1] if len(words) > 1 else ""
         elif any(query == n["name"] for n in self.neighbors):
@@ -406,7 +442,7 @@ class FieldGuide(Star):
             return
 
         tokens = query.split()
-        recommend = bool(tokens and tokens[0] in {"当前推荐", "收集推荐", "推荐"})
+        recommend = bool(tokens and tokens[0] in RECOMMEND_COMMANDS)
         if recommend:
             tokens.pop(0)
         recipe_query = not recommend and bool(tokens and tokens[0] in RECIPE_COMMANDS)
@@ -418,6 +454,19 @@ class FieldGuide(Star):
             )
         title = "菜谱" if recipe_query else "全部生物"
         matches = self.recipes if recipe_query else self.records
+        if (
+            recipe_query
+            and tokens
+            and tokens[0] in {"沐雪季", "暖冬沐雪", "沐雪季友邻"}
+        ):
+            group = tokens.pop(0)
+            matches = [
+                r
+                for r in matches
+                if r.get("seasonGroup")
+                and (group == "沐雪季" or r["seasonGroup"] == group)
+            ]
+            title += " " + group
         ingredient_query = recipe_query and tokens[:1] == ["食材"]
         if ingredient_query:
             tokens.pop(0)
@@ -541,7 +590,7 @@ class FieldGuide(Star):
                         for r in scoped_records
                         for slot in r["ingredients"]
                     )
-                    candidates = [(n, f"菜谱 食材 {n}") for n in sorted(names) if n]
+                    candidates = [(n, f"{title} 食材 {n}") for n in sorted(names) if n]
                 elif recipe_query or scoped_creatures or conditions:
                     candidates = [
                         (spelling, f"{title} {r['name']}")
@@ -590,6 +639,8 @@ class FieldGuide(Star):
                     lines.append(
                         f"{item['name']} · {ingredients} · {item['effect'] or '食用效果待核实'}"
                     )
+                    if item.get("unlock"):
+                        lines.append("获取方式 · " + item["unlock"])
                     continue
                 lines.append(
                     " · ".join(
@@ -603,6 +654,7 @@ class FieldGuide(Star):
                             "、".join(item["season"]),
                             item["time"],
                             item["weather"],
+                            *item.get("islands", []),
                         ]
                     )
                 )
@@ -716,7 +768,7 @@ class FieldGuide(Star):
         matches = [
             n
             for n in self.neighbors
-            if not term or term in n["name"] or term == n["origin"]
+            if not term or term in n["name"] or term in (n["origin"], n.get("event"))
         ]
         if not matches:
             yield event.plain_result(
@@ -807,6 +859,8 @@ class FieldGuide(Star):
                 lines.append(f"{item['name']} · {item['origin']}")
                 if not detail:
                     continue
+                if item.get("harvestNote"):
+                    lines.append(item["harvestNote"])
                 if item["locations"]:
                     lines.append("花种采集地点")
                     for loc in item["locations"]:

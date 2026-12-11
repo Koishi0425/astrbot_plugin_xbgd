@@ -42,14 +42,14 @@
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "流水湖心之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "小湖屿",
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "桥栈迷踪之屿",
-        "color": ""
+        "region": "沐雪季·禾夏H84区",
+        "island": "雪栈之屿",
+        "color": "黄"
       }
     ]
   },
@@ -72,13 +72,13 @@
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "游园之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "田园屿",
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "镜泊之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "雪泉屿",
         "color": ""
       }
     ]
@@ -102,13 +102,13 @@
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "矿山之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "雪矿屿",
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "峡湾之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "龙虾屿",
         "color": ""
       }
     ]
@@ -177,33 +177,33 @@
     "group": "星海花",
     "locations": [
       {
-        "region": "沐雪季星海",
-        "island": "莓果之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "雪莓屿",
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "风车小港之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "路之屿",
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "竹音流水之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "松泉屿",
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "夜栀之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "海滩屿",
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "夜泊之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "雪涛屿",
         "color": ""
       },
       {
-        "region": "沐雪季星海",
-        "island": "夜影蜓风之屿",
+        "region": "沐雪季·禾夏H84区",
+        "island": "雪原屿",
         "color": ""
       }
     ]

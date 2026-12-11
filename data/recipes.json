@@ -4682,7 +4682,7 @@
     "source": "https://wiki.biligame.com/xbgd/云朵小饼干",
     "imageSource": "https://patchwiki.biligame.com/images/xbgd/7/73/7rf2fzanz0gtaqhro7jnagndqy780l8.png",
     "extraSources": [
-      "https://xbgd.pid.im/cooking/2110322/"
+      "https://xbgd.pid.im/cooking/#recipe-2110322"
     ],
     "inCodex": true,
     "collectionPoints": 20,
@@ -4691,7 +4691,9 @@
       "丰硕小麦",
       "奶"
     ],
-    "stamina": 70
+    "stamina": 70,
+    "seasonGroup": "沐雪季友邻",
+    "unlock": "绵朵莉友邻事件"
   },
   {
     "name": "健康金玉沙拉",
@@ -4992,7 +4994,7 @@
     "source": "https://wiki.biligame.com/xbgd/地三鲜",
     "imageSource": "https://patchwiki.biligame.com/images/xbgd/b/b6/m7xbab6y118x2p7ublhp61qiw7w3qlo.png",
     "extraSources": [
-      "https://xbgd.pid.im/cooking/2110075/"
+      "https://xbgd.pid.im/cooking/#recipe-2110075"
     ],
     "inCodex": true,
     "collectionPoints": 20,
@@ -5018,7 +5020,9 @@
       "芝粉果王辣椒",
       "蓝霜果王辣椒"
     ],
-    "stamina": 80
+    "stamina": 80,
+    "seasonGroup": "沐雪季友邻",
+    "unlock": "鹤玉友邻事件"
   },
   {
     "name": "塔法果一杯",
@@ -5435,7 +5439,7 @@
     "source": "https://wiki.biligame.com/xbgd/姜饼曲奇",
     "imageSource": "https://patchwiki.biligame.com/images/xbgd/d/d4/p7rp6m9u5sicsipy96z3v5a50yrm8wv.png",
     "extraSources": [
-      "https://xbgd.pid.im/cooking/2110340/"
+      "https://xbgd.pid.im/cooking/#recipe-2110340"
     ],
     "inCodex": true,
     "collectionPoints": 10,
@@ -5452,7 +5456,8 @@
       "春翠果王小麦",
       "青云果王小麦"
     ],
-    "stamina": 50
+    "stamina": 50,
+    "seasonGroup": "暖冬沐雪"
   },
   {
     "name": "年有余庆羹",
@@ -5469,7 +5474,7 @@
     "source": "https://wiki.biligame.com/xbgd/年有余庆羹",
     "imageSource": "https://patchwiki.biligame.com/images/xbgd/f/f3/r8iwltezjkhhufexueewv6ex731qdtj.png",
     "extraSources": [
-      "https://xbgd.pid.im/cooking/2110073/"
+      "https://xbgd.pid.im/cooking/#recipe-2110073"
     ],
     "inCodex": true,
     "collectionPoints": 10,
@@ -5625,7 +5630,8 @@
       "春翠果王水稻",
       "青云果王水稻"
     ],
-    "stamina": 60
+    "stamina": 60,
+    "seasonGroup": "暖冬沐雪"
   },
   {
     "name": "年糕蔬菇面",
@@ -6167,7 +6173,7 @@
     "source": "https://wiki.biligame.com/xbgd/新春汤圆",
     "imageSource": "https://patchwiki.biligame.com/images/xbgd/4/46/5ei6csh4r1ibdn2nv5cmqieok1g1ucu.png",
     "extraSources": [
-      "https://xbgd.pid.im/cooking/2110071/"
+      "https://xbgd.pid.im/cooking/#recipe-2110071"
     ],
     "inCodex": true,
     "collectionPoints": 10,
@@ -6182,7 +6188,8 @@
       "春翠果王水稻",
       "青云果王水稻"
     ],
-    "stamina": 50
+    "stamina": 50,
+    "seasonGroup": "暖冬沐雪"
   },
   {
     "name": "新春饺子",
@@ -6199,7 +6206,7 @@
     "source": "https://wiki.biligame.com/xbgd/新春饺子",
     "imageSource": "https://patchwiki.biligame.com/images/xbgd/6/6d/5wps6whm8fuyr7d5etd5r9a029mlsvl.png",
     "extraSources": [
-      "https://xbgd.pid.im/cooking/2110070/"
+      "https://xbgd.pid.im/cooking/#recipe-2110070"
     ],
     "inCodex": true,
     "collectionPoints": 10,
@@ -6373,7 +6380,8 @@
       "黑白雾鮨",
       "环刺盖鱼"
     ],
-    "stamina": 60
+    "stamina": 60,
+    "seasonGroup": "暖冬沐雪"
   },
   {
     "name": "无限卷心暖汤锅",
@@ -10643,7 +10651,7 @@
     "source": "https://wiki.biligame.com/xbgd/羊羊得意糕",
     "imageSource": "https://patchwiki.biligame.com/images/xbgd/5/5d/ak2kjuzvbnbtfahut18ibjtry87obqt.png",
     "extraSources": [
-      "https://xbgd.pid.im/cooking/2110072/"
+      "https://xbgd.pid.im/cooking/#recipe-2110072"
     ],
     "inCodex": true,
     "collectionPoints": 10,
@@ -10717,7 +10725,8 @@
       "春翠果王水稻",
       "青云果王水稻"
     ],
-    "stamina": 50
+    "stamina": 50,
+    "seasonGroup": "暖冬沐雪"
   },
   {
     "name": "美味海风披萨",
@@ -11833,7 +11842,7 @@
     "source": "https://wiki.biligame.com/xbgd/轰炸大菇肉",
     "imageSource": "https://patchwiki.biligame.com/images/xbgd/a/a8/2nm3b7urdth1qmu8ad1znwdooou1w0a.png",
     "extraSources": [
-      "https://xbgd.pid.im/cooking/2110058/"
+      "https://xbgd.pid.im/cooking/#recipe-2110058"
     ],
     "inCodex": true,
     "collectionPoints": 20,
@@ -11881,7 +11890,9 @@
       "拟海螯虾",
       "猩猩海菊蛤"
     ],
-    "stamina": 90
+    "stamina": 90,
+    "seasonGroup": "沐雪季友邻",
+    "unlock": "热贝尔友邻事件"
   },
   {
     "name": "辣龙虾过海",

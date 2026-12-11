@@ -94,6 +94,22 @@ def render_card(
     ]
     with Image.open(ASSETS / "templates" / template_name) as template:
         canvas = template.convert("RGB")
+    island_lines = []
+    if detail and entries[0].get("islands"):
+        line = ""
+        for island in entries[0]["islands"]:
+            candidate = f"{line}、{island}" if line else island
+            if line and fonts[26].getlength(candidate) > canvas.width - 80:
+                island_lines.append(line)
+                line = island
+            else:
+                line = candidate
+        island_lines.append(line)
+        canvas = ImageOps.expand(
+            canvas,
+            (0, 0, 0, 35 + 36 * len(island_lines)),
+            fill=canvas.getpixel((0, canvas.height - 1)),
+        )
     if not detail and len(entries) < 6:
         # Remove unused specimen slots, preserving the template's footer artwork.
         footer_start = 170 + 130 * len(entries)
@@ -127,7 +143,8 @@ def render_card(
     label(87, 50, "星布谷地图鉴手册", 20, ink)
     if detail:
         item = entries[0]
-        label(720, 52, CATEGORIES[kind], 23, ink, anchor="rm")
+        category = " · ".join(filter(None, (item.get("event"), CATEGORIES[kind])))
+        label(720, 52, category, 23, ink, anchor="rm")
         label(38, 111, item["name"], 45, ink, bold=True)
         background, foreground = RARITIES[item["rarity"]]
         draw.rounded_rectangle(
@@ -141,6 +158,10 @@ def render_card(
         label(40, 792, "、".join(item["season"]), 26, ink, bold=True)
         label(278, 792, item["time"], 26, ink, bold=True)
         label(524, 792, item["weather"], 26, ink, bold=True)
+        if island_lines:
+            label(40, 887, "出没星屿", 23, ink, bold=True)
+            for index, line in enumerate(island_lines):
+                label(40, 928 + 36 * index, line, 26, ink)
     else:
         heading = title if len(title) <= 11 else title[:10] + "…"
         heading_size = 45

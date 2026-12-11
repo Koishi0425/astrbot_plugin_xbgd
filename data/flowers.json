@@ -1,6 +1,10 @@
 {
   "source": "https://bugu.nsun200512.cc/flowers",
   "dataSource": "https://bugu.nsun200512.cc/api/flowers",
+  "snowIslandSources": [
+    "https://bugu.nsun200512.cc/api/starsea",
+    "https://gamesdb.gg/petit-planet/zh/islets"
+  ],
   "species": [
     {
       "name": "百合",
@@ -65,7 +69,10 @@
     {
       "name": "冰凌花",
       "count": 7,
-      "origin": "星海花"
+      "origin": "星海花",
+      "season": "沐雪季",
+      "harvestNote": "白色可直接采集，红色需遇到物产丰富之屿，橙色需遇到物产丰饶之屿。",
+      "harvestSource": "https://www.18183.com/gonglue/202612/v60e15uu.html"
     }
   ],
   "flowers": [

@@ -1,5 +1,7 @@
 """Resolve flower guide queries against the offline catalogue."""
 
+SNOW_FLOWER_REGION = "沐雪季·禾夏H84区"
+
 
 class FlowerNotFound(ValueError):
     """An explicit flower lookup found no matching species or cultivar."""
@@ -48,6 +50,28 @@ def find_flowers(query: str, species: list[dict]) -> tuple[list[dict], str, str]
                 "请在「花色」后输入完整花名，例如「xbg攻略 花色 黑绒月季」。"
             )
         return (species, "鲜花图鉴", "") if explicit else None
+
+    if (
+        explicit
+        and not cultivar_only
+        and term.upper()
+        in {
+            "沐雪季",
+            "沐雪季星海",
+            "H84",
+            "H84区",
+            "禾夏H84",
+            "禾夏H84区",
+            SNOW_FLOWER_REGION,
+        }
+    ):
+        matches = [
+            item
+            for item in species
+            if any(site["region"] == SNOW_FLOWER_REGION for site in item["locations"])
+        ]
+        matches.sort(key=lambda item: item.get("season") != "沐雪季")
+        return matches, SNOW_FLOWER_REGION, ""
 
     for group in ("禾夏初始花种", "塔法初始花种", "星海花"):
         if not cultivar_only and (
