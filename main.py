@@ -404,7 +404,10 @@ class FieldGuide(Star):
                 )
                 return
             section, *extra = words[1].split()
-            if section in RECOMMEND_COMMANDS:
+            if (
+                section in RECOMMEND_COMMANDS
+                or section in CATEGORIES["全部生物"][1].split()
+            ):
                 query = " ".join([section, *extra, "沐雪季"])
             else:
                 query = " ".join([section, "沐雪季", *extra])
